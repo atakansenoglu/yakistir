@@ -1,0 +1,103 @@
+import { test, beforeEach } from "node:test";
+import assert from "node:assert/strict";
+import { handleTryOn, type Env } from "../lib/tryon.js";
+import { resetCountersForTests } from "../lib/guard.js";
+import { buildPrompt } from "../lib/prompt.js";
+import { extractImage } from "../lib/gemini.js";
+
+const ENV: Env = { GEMINI_API_KEY: "g-key", APP_SHARED_KEY: "secret", DAILY_LIMIT: "2" };
+const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+
+function form(overrides: Record<string, string | Blob | null> = {}): FormData {
+  const f = new FormData();
+  const base: Record<string, string | Blob | null> = {
+    category: "top",
+    heightCm: "168",
+    weightKg: "58",
+    person: new Blob([PNG], { type: "image/png" }),
+    garment: new Blob([PNG], { type: "image/jpeg" }),
+    ...overrides,
+  };
+  for (const [k, v] of Object.entries(base)) if (v !== null) f.append(k, v);
+  return f;
+}
+
+function req(body: FormData, key = "secret"): Request {
+  return new Request("https://x/api/tryon", { method: "POST", headers: { "x-app-key": key }, body });
+}
+
+function fakeFetch(captured: { body?: any; headers?: Headers }, response: unknown, status = 200): typeof fetch {
+  return (async (_url: string | URL | Request, init?: RequestInit) => {
+    captured.body = JSON.parse(String(init?.body));
+    captured.headers = new Headers(init?.headers);
+    return new Response(JSON.stringify(response), { status });
+  }) as typeof fetch;
+}
+
+const quiet = { log: () => {} };
+
+beforeEach(() => resetCountersForTests());
+
+test("returns the generated image and sends both images plus prompt", async () => {
+  const cap: { body?: any; headers?: Headers } = {};
+  const out = Buffer.from([9, 8, 7]).toString("base64");
+  const res = await handleTryOn(req(form()), ENV, {
+    ...quiet,
+    fetchImpl: fakeFetch(cap, { output_image: { data: out, mime_type: "image/png" } }),
+  });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("content-type"), "image/png");
+  assert.deepEqual([...new Uint8Array(await res.arrayBuffer())], [9, 8, 7]);
+  assert.equal(cap.body.model, "gemini-nano-banana-2.1");
+  assert.equal(cap.body.input.length, 3);
+  assert.match(cap.body.input[0].text, /height 168 cm, weight 58 kg/);
+  assert.equal(cap.body.input[2].mime_type, "image/jpeg");
+  assert.equal(cap.headers?.get("x-goog-api-key"), "g-key");
+});
+
+test("rejects a wrong app key", async () => {
+  const res = await handleTryOn(req(form(), "nope"), ENV, quiet);
+  assert.equal(res.status, 401);
+});
+
+test("validates category, measurements and images", async () => {
+  assert.equal((await handleTryOn(req(form({ category: "shoes" })), ENV, quiet)).status, 400);
+  assert.equal((await handleTryOn(req(form({ heightCm: "999" })), ENV, quiet)).status, 400);
+  assert.equal((await handleTryOn(req(form({ garment: null })), ENV, quiet)).status, 400);
+  const gif = new Blob([PNG], { type: "image/gif" });
+  assert.equal((await handleTryOn(req(form({ person: gif })), ENV, quiet)).status, 400);
+});
+
+test("enforces the daily limit", async () => {
+  const f = fakeFetch({}, { output_image: { data: "AQ==" } });
+  assert.equal((await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: f })).status, 200);
+  assert.equal((await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: f })).status, 200);
+  assert.equal((await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: f })).status, 429);
+});
+
+test("maps a safety refusal to 422 and never logs images", async () => {
+  const lines: Record<string, unknown>[] = [];
+  const res = await handleTryOn(req(form()), ENV, {
+    log: (l) => lines.push(l),
+    fetchImpl: fakeFetch({}, { error: { message: "Request blocked by safety policy" } }, 400),
+  });
+  assert.equal(res.status, 422);
+  const logged = JSON.stringify(lines);
+  assert.doesNotMatch(logged, /168|58|iVBOR/);
+});
+
+test("no image in the response is a 502", async () => {
+  const res = await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch({}, { text: "sorry" }) });
+  assert.equal(res.status, 502);
+});
+
+test("prompt template override and dress rule", () => {
+  const p = buildPrompt({ category: "dress", measurements: {} }, "G={{garment}} B={{body}} K={{keep}}");
+  assert.equal(p, "G=the dress B=not provided K=Replace both her top and bottom with the dress; keep her shoes unless the dress clearly covers them.");
+});
+
+test("extractImage accepts outputs[] fallback", () => {
+  const img = extractImage({ outputs: [{ type: "text", text: "x" }, { type: "image", data: "AQI=", mime_type: "image/jpeg" }] });
+  assert.equal(img?.mimeType, "image/jpeg");
+  assert.deepEqual([...(img?.data ?? [])], [1, 2]);
+});

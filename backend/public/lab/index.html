@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Deneme Laboratuvarı</title>
+<style>
+  :root { --bg:#fafaf9; --card:#fff; --ink:#1c1917; --quiet:#78716c; --line:#e7e5e4; --accent:#2563eb; --good:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --card:#292524; --ink:#f5f5f4; --quiet:#a8a29e; --line:#44403c; --accent:#60a5fa; --good:#4ade80; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:8px 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  p.note { color:var(--quiet); margin:0 0 16px; font-size:13px; }
+  .grid { display:grid; grid-template-columns: 340px 1fr; gap:16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
+  label { display:block; font-size:13px; color:var(--quiet); margin:10px 0 4px; }
+  input, select, textarea, button { font:inherit; color:inherit; }
+  input[type=text], input[type=password], input[type=number], select, textarea { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; background:var(--bg); }
+  textarea { min-height:180px; font:12px/1.4 ui-monospace, monospace; }
+  .row { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:8px; }
+  .thumbs { display:flex; gap:8px; margin-top:6px; } .thumbs img { max-height:120px; border-radius:6px; border:1px solid var(--line); }
+  button { padding:9px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; width:100%; margin-top:14px; font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  details { margin-top:12px; } summary { cursor:pointer; color:var(--quiet); font-size:13px; }
+  .score { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; margin-bottom:12px; }
+  .score b { font-size:18px; }
+  .results { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap:12px; }
+  .result { border:1px solid var(--line); border-radius:10px; padding:8px; background:var(--card); }
+  .result img { width:100%; border-radius:6px; display:block; }
+  .result .meta { font-size:12px; color:var(--quiet); margin:6px 0; }
+  .result .err { color:var(--bad); font-size:13px; }
+  .vote { display:flex; gap:6px; } .vote button { flex:1; padding:5px; font-size:13px; }
+  .vote button.on.good { border-color:var(--good); color:var(--good); font-weight:600; }
+  .vote button.on.bad { border-color:var(--bad); color:var(--bad); font-weight:600; }
+  .status { font-size:13px; color:var(--quiet); margin-top:8px; min-height:18px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Deneme Laboratuvarı</h1>
+  <p class="note">Yalnız geliştirme içindir. Fotoğraflar tarayıcıda 1024 px'e küçültülür (EXIF silinir), yalnız üretim için gönderilir, sunucuda saklanmaz. Sayfa yenilenince sonuçlar silinir.</p>
+  <div class="grid">
+    <section class="card">
+      <h2>Girdiler</h2>
+      <label for="key">Uygulama anahtarı</label>
+      <input id="key" type="password" autocomplete="off">
+      <label for="person">Vücut fotoğrafı (tam boy)</label>
+      <input id="person" type="file" accept="image/*">
+      <label for="garment">Giysi görseli / ekran görüntüsü</label>
+      <input id="garment" type="file" accept="image/*">
+      <div class="thumbs"><img id="pPrev" alt="" hidden><img id="gPrev" alt="" hidden></div>
+      <label for="category">Kategori</label>
+      <select id="category"><option value="top">Üst</option><option value="bottom">Alt</option><option value="dress">Elbise</option></select>
+      <div class="row">
+        <div><label for="heightCm">Boy (cm)</label><input id="heightCm" type="number" min="120" max="220"></div>
+        <div><label for="weightKg">Kilo (kg)</label><input id="weightKg" type="number" min="30" max="200"></div>
+        <div><label for="aspectRatio">Oran</label><select id="aspectRatio"><option value="">Model seçsin</option><option>3:4</option><option>2:3</option><option>9:16</option><option>1:1</option></select></div>
+      </div>
+      <div class="row">
+        <div><label for="bustCm">Göğüs</label><input id="bustCm" type="number"></div>
+        <div><label for="waistCm">Bel</label><input id="waistCm" type="number"></div>
+        <div><label for="hipCm">Kalça</label><input id="hipCm" type="number"></div>
+      </div>
+      <div class="row" style="grid-template-columns:1fr 1fr">
+        <div><label for="bodyType">Vücut tipi</label><select id="bodyType"><option value="">—</option><option value="slim">İnce</option><option value="average">Orta</option><option value="athletic">Atletik</option><option value="curvy">Kıvrımlı</option><option value="plus">Büyük beden</option></select></div>
+        <div><label for="skinTone">Ten rengi</label><select id="skinTone"><option value="">—</option><option value="very-light">Çok açık</option><option value="light">Açık</option><option value="medium">Orta</option><option value="tan">Buğday</option><option value="brown">Esmer</option><option value="dark">Koyu</option></select></div>
+      </div>
+      <details>
+        <summary>Prompt şablonu (boş bırakılırsa sunucudaki varsayılan)</summary>
+        <label for="template">Yer tutucular: {{garment}} {{body}} {{keep}}</label>
+        <textarea id="template" spellcheck="false"></textarea>
+        <button id="loadTemplate" type="button">Varsayılanı yükle</button>
+      </details>
+      <button id="go" class="primary" type="button">Üret</button>
+      <div class="status" id="status"></div>
+    </section>
+    <section>
+      <div class="card" style="margin-bottom:12px">
+        <h2>Kapı skoru</h2>
+        <div class="score">
+          <span>İyi: <b id="sGood">0</b> / <b id="sVoted">0</b></span>
+          <span>Hata: <b id="sErr">0</b> / <b id="sAll">0</b></span>
+          <span>Ort. süre: <b id="sMs">–</b></span>
+        </div>
+        <p class="note" style="margin:0">Hedef: 15 denemenin en az 12'si iyi, hata oranı %10'un altında, süre yaklaşık 30 sn.</p>
+      </div>
+      <div class="results" id="results"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const runs = [];
+  try { $("key").value = localStorage.getItem("labKey") || ""; } catch {}
+  $("key").addEventListener("change", () => { try { localStorage.setItem("labKey", $("key").value); } catch {} });
+
+  // Draw to a canvas: downscales to 1024 px on the long side and drops EXIF/location data.
+  async function prepare(file) {
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+    const scale = Math.min(1, 1024 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    return await new Promise((res) => canvas.toBlob(res, "image/jpeg", 0.9));
+  }
+
+  const prepared = { person: null, garment: null };
+  for (const [id, prev] of [["person", "pPrev"], ["garment", "gPrev"]]) {
+    $(id).addEventListener("change", async () => {
+      const f = $(id).files[0];
+      if (!f) return;
+      prepared[id] = await prepare(f);
+      $(prev).src = URL.createObjectURL(prepared[id]);
+      $(prev).hidden = false;
+    });
+  }
+
+  $("loadTemplate").addEventListener("click", async () => {
+    const r = await fetch("/api/prompt", { headers: { "x-app-key": $("key").value } });
+    const j = await r.json();
+    if (r.ok) $("template").value = j.template; else $("status").textContent = j.error?.message || "Şablon alınamadı";
+  });
+
+  function render() {
+    const voted = runs.filter((r) => r.vote);
+    const done = runs.filter((r) => r.ok !== undefined && !r.inputError);
+    const ok = done.filter((r) => r.ok);
+    $("sGood").textContent = voted.filter((r) => r.vote === "good").length;
+    $("sVoted").textContent = voted.length;
+    $("sErr").textContent = done.length - ok.length;
+    $("sAll").textContent = done.length;
+    $("sMs").textContent = ok.length ? (ok.reduce((a, r) => a + r.ms, 0) / ok.length / 1000).toFixed(1) + " sn" : "–";
+
+    const box = $("results");
+    box.replaceChildren();
+    for (const r of [...runs].reverse()) {
+      const el = document.createElement("div");
+      el.className = "result";
+      if (r.url) { const img = document.createElement("img"); img.src = r.url; img.alt = "Sonuç " + r.n; el.append(img); }
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = `#${r.n} · ${r.category}` + (r.ms ? ` · ${(r.ms / 1000).toFixed(1)} sn` : "") + (r.model ? ` · ${r.model}` : "") + (r.custom ? " · özel prompt" : "");
+      el.append(meta);
+      if (r.ok === undefined) { const p = document.createElement("div"); p.className = "meta"; p.textContent = "Üretiliyor…"; el.append(p); }
+      if (r.error) { const p = document.createElement("div"); p.className = "err"; p.textContent = r.error; el.append(p); }
+      if (r.ok) {
+        const v = document.createElement("div");
+        v.className = "vote";
+        for (const [val, text] of [["good", "İyi"], ["bad", "Kötü"]]) {
+          const b = document.createElement("button");
+          b.type = "button"; b.textContent = text;
+          b.className = val + (r.vote === val ? " on" : "");
+          b.onclick = () => { r.vote = r.vote === val ? null : val; render(); };
+          v.append(b);
+        }
+        el.append(v);
+      }
+      box.append(el);
+    }
+  }
+
+  $("go").addEventListener("click", async () => {
+    if (!prepared.person || !prepared.garment) { $("status").textContent = "İki görseli de seç."; return; }
+    const fd = new FormData();
+    fd.append("person", prepared.person, "person.jpg");
+    fd.append("garment", prepared.garment, "garment.jpg");
+    for (const id of ["category", "heightCm", "weightKg", "bustCm", "waistCm", "hipCm", "bodyType", "skinTone", "aspectRatio"]) {
+      if ($(id).value) fd.append(id, $(id).value);
+    }
+    const custom = $("template").value.trim();
+    if (custom) fd.append("promptTemplate", custom);
+
+    const run = { n: runs.length + 1, category: $("category").selectedOptions[0].text, custom: Boolean(custom) };
+    runs.push(run);
+    render();
+    $("status").textContent = "Gönderildi, yaklaşık 30 sn sürebilir…";
+    const t0 = performance.now();
+    try {
+      const r = await fetch("/api/tryon", { method: "POST", headers: { "x-app-key": $("key").value }, body: fd });
+      run.ms = Number(r.headers.get("x-duration-ms")) || Math.round(performance.now() - t0);
+      if (r.ok) {
+        run.ok = true;
+        run.model = r.headers.get("x-model");
+        run.url = URL.createObjectURL(await r.blob());
+      } else {
+        const j = await r.json().catch(() => ({}));
+        run.ok = false;
+        run.inputError = [400, 401, 429].includes(r.status); // our mistake, not the model's
+        run.error = `${r.status} · ${j.error?.code || "hata"}: ${j.error?.message || ""}`;
+      }
+    } catch (e) {
+      run.ok = false;
+      run.error = "Ağ hatası: " + e.message;
+    }
+    $("status").textContent = "";
+    render();
+  });
+})();
+</script>
+</body>
+</html>

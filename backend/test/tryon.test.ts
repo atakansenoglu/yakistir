@@ -55,6 +55,12 @@ test("returns the generated image and sends both images plus prompt", async () =
   assert.equal(cap.headers?.get("x-goog-api-key"), "g-key");
 });
 
+test("accepts a key with surrounding whitespace on either side", async () => {
+  const f = fakeFetch({}, { output_image: { data: "AQ==" } });
+  const res = await handleTryOn(req(form(), "  secret\n"), { ...ENV, APP_SHARED_KEY: "secret\n" }, { ...quiet, fetchImpl: f });
+  assert.equal(res.status, 200);
+});
+
 test("rejects a wrong app key", async () => {
   const res = await handleTryOn(req(form(), "nope"), ENV, quiet);
   assert.equal(res.status, 401);

@@ -122,7 +122,7 @@
   }
 
   $("loadTemplate").addEventListener("click", async () => {
-    const r = await fetch("/api/prompt", { headers: { "x-app-key": $("key").value } });
+    const r = await fetch("/api/prompt", { headers: { "x-app-key": $("key").value.trim() } });
     const j = await r.json();
     if (r.ok) $("template").value = j.template; else $("status").textContent = j.error?.message || "Şablon alınamadı";
   });
@@ -182,7 +182,7 @@
     $("status").textContent = "Gönderildi, yaklaşık 30 sn sürebilir…";
     const t0 = performance.now();
     try {
-      const r = await fetch("/api/tryon", { method: "POST", headers: { "x-app-key": $("key").value }, body: fd });
+      const r = await fetch("/api/tryon", { method: "POST", headers: { "x-app-key": $("key").value.trim() }, body: fd });
       run.ms = Number(r.headers.get("x-duration-ms")) || Math.round(performance.now() - t0);
       if (r.ok) {
         run.ok = true;

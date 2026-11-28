@@ -2,9 +2,12 @@ import { timingSafeEqual } from "node:crypto";
 
 // Shared-key check: the app sends the key in the x-app-key header.
 export function checkAppKey(provided: string | null, expected: string | undefined): boolean {
-  if (!expected || !provided) return false;
-  const a = Buffer.from(provided);
-  const b = Buffer.from(expected);
+  // Trimmed: a value pasted from a terminal often carries a trailing newline or space.
+  const p = provided?.trim();
+  const e = expected?.trim();
+  if (!e || !p) return false;
+  const a = Buffer.from(p);
+  const b = Buffer.from(e);
   return a.length === b.length && timingSafeEqual(a, b);
 }
 

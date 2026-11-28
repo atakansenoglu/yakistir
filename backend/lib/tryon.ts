@@ -148,7 +148,7 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
     const ms = now() - started;
     if (err instanceof ProviderError) {
       log({ event: "tryon", ok: false, ms, model, category, code: err.code, status: err.status });
-      const status = err.code === "blocked" ? 422 : err.code === "timeout" ? 504 : 502;
+      const status = err.code === "blocked" ? 422 : err.code === "timeout" ? 504 : err.code === "quota" ? 503 : 502;
       return json(status, err.code, err.message);
     }
     log({ event: "tryon", ok: false, ms, model, category, code: "internal" });

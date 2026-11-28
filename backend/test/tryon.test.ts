@@ -107,3 +107,12 @@ test("extractImage accepts outputs[] fallback", () => {
   assert.equal(img?.mimeType, "image/jpeg");
   assert.deepEqual([...(img?.data ?? [])], [1, 2]);
 });
+
+test("model quota errors become 503 quota", async () => {
+  const res = await handleTryOn(req(form()), ENV, {
+    ...quiet,
+    fetchImpl: fakeFetch({}, { error: { message: "Rate limit exceeded for model x" } }, 429),
+  });
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error.code, "quota");
+});

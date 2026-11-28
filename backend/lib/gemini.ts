@@ -27,7 +27,7 @@ export interface GeneratedImage {
 export class ProviderError extends Error {
   constructor(
     message: string,
-    readonly code: "blocked" | "no_image" | "upstream" | "timeout",
+    readonly code: "blocked" | "no_image" | "upstream" | "timeout" | "quota",
     readonly status?: number,
   ) {
     super(message);
@@ -99,6 +99,7 @@ export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedIma
   if (!res.ok) {
     // Only the provider's own message is kept; it never contains our images.
     const msg = body?.error?.message ?? `HTTP ${res.status}`;
+    if (res.status === 429 || /rate limit|quota/i.test(msg)) throw new ProviderError(msg, "quota", res.status);
     const blocked = /safety|blocked|policy/i.test(msg);
     throw new ProviderError(msg, blocked ? "blocked" : "upstream", res.status);
   }

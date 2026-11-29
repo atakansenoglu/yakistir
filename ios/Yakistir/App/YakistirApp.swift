@@ -8,6 +8,9 @@ struct YakistirApp: App {
     @State private var overlay = OverlayWindow()
     @AppStorage(OnboardingView.doneKey) private var didOnboard = false
     @State private var path: [HomeRoute] = []
+    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.default.rawValue
+
+    private var theme: Theme { (AppTheme(rawValue: themeRaw) ?? .default).theme }
 
     var body: some Scene {
         WindowGroup {
@@ -27,7 +30,10 @@ struct YakistirApp: App {
                         PrivacyCover()
                     }
                 }
+                .themed(theme)
+                .onChange(of: themeRaw) { applyWindowTint() }
                 .task {
+                    applyWindowTint()
                     updateOverlay()
                     await lock.autoUnlock()
                 }
@@ -46,12 +52,20 @@ struct YakistirApp: App {
         .modelContainer(for: [Profile.self, Garment.self, TryOn.self])
     }
 
+    /// UIKit-presented UI (alerts, pickers) takes the window tint, not SwiftUI's.
+    private func applyWindowTint() {
+        let color = UIColor(theme.accent)
+        for scene in UIApplication.shared.connectedScenes {
+            (scene as? UIWindowScene)?.windows.forEach { $0.tintColor = color }
+        }
+    }
+
     /// Mirrors the in-window overlay into a top-level window so it also covers sheets.
     private func updateOverlay() {
         if lock.isLocked {
-            overlay.show(LockScreen { Task { await lock.unlockIfNeeded() } })
+            overlay.show(LockScreen { Task { await lock.unlockIfNeeded() } }.themed(theme))
         } else if scenePhase != .active {
-            overlay.show(PrivacyCover())
+            overlay.show(PrivacyCover().themed(theme))
         } else {
             overlay.hide()
         }

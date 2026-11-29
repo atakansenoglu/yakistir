@@ -56,13 +56,14 @@ struct TryOnResultView: View {
                     } label: {
                         Label("Kaydet", systemImage: "square.and.arrow.down").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.primary)
                 }
                 .controlSize(.large)
                 .padding(.horizontal)
                 .padding(.bottom)
             }
             .navigationTitle(current.garment?.garmentType.displayName ?? "Sonuç")
+            .themedScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

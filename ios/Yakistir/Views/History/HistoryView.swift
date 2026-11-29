@@ -33,22 +33,24 @@ struct HistoryView: View {
                 }
             }
             .navigationTitle("Geçmiş")
+            .themedScreen()
             .fullScreenCover(item: $shown) { TryOnResultView(tryOn: $0) }
     }
 }
 
 private struct HistoryCell: View {
     let tryOn: TryOn
+    @Environment(\.theme) private var theme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Color(.secondarySystemBackground)
+            theme.surface
                 .aspectRatio(3/4, contentMode: .fit)
                 .overlay { StoredImage(path: tryOn.resultImagePath, contentMode: .fill) }
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(alignment: .bottomTrailing) {
                     if let garment = tryOn.garment {
-                        Color(.systemBackground)
+                        theme.background
                             .overlay { StoredImage(path: garment.imagePath, contentMode: .fit) }
                             .frame(width: 44, height: 56)
                             .clipShape(RoundedRectangle(cornerRadius: 8))

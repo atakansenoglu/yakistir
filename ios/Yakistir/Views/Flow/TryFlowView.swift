@@ -36,6 +36,7 @@ struct TryFlowView: View {
     @State private var startedAt: Date?
     @State private var errorMessage: String?
     @State private var hasPasteImage = UIPasteboard.general.hasImages
+    @Environment(\.theme) private var theme
 
     private var profile: Profile? { profiles.first }
 
@@ -57,11 +58,12 @@ struct TryFlowView: View {
                          ? PersonCheck.warning
                          : "Kıyafetleri üzerinde görebilmek için önden, tam boy bir fotoğrafın gerekiyor.")
                 } actions: {
-                    Button("Profil fotoğrafı ekle", action: onProfile).buttonStyle(.borderedProminent)
+                    Button("Profil fotoğrafı ekle", action: onProfile).buttonStyle(.primary)
                 }
             }
         }
         .navigationTitle(draft == nil ? "Kıyafet dene" : "Hazırla")
+        .themedScreen()
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(draft != nil)
         .toolbar {
@@ -120,6 +122,7 @@ struct TryFlowView: View {
             } footer: {
                 Text("Mağazadaki ürünün ekran görüntüsünü alman yeterli.")
             }
+            .listRowBackground(theme.surface)
 
             if !garments.isEmpty {
                 Section("Son kıyafetler") {
@@ -127,7 +130,7 @@ struct TryFlowView: View {
                         HStack(spacing: 10) {
                             ForEach(garments.prefix(20)) { garment in
                                 Button { reuse(garment) } label: {
-                                    Color.secondary.opacity(0.08)
+                                    theme.background
                                         .overlay { StoredImage(path: garment.imagePath, contentMode: .fit) }
                                         .frame(width: 76, height: 100)
                                         .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -146,6 +149,7 @@ struct TryFlowView: View {
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
                 }
+                .listRowBackground(theme.surface)
             }
         }
     }
@@ -163,7 +167,7 @@ struct TryFlowView: View {
         if let d = draft {
             ScrollView {
                 VStack(spacing: 18) {
-                    Color.secondary.opacity(0.08)
+                    theme.surface
                         .overlay { Image(uiImage: d.preview).resizable().scaledToFit() }
                         .frame(height: 300)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
@@ -171,7 +175,7 @@ struct TryFlowView: View {
                             if d.detecting {
                                 ProgressView("Kıyafet algılanıyor…")
                                     .padding(12)
-                                    .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                                    .background(theme.background, in: RoundedRectangle(cornerRadius: 12))
                             }
                         }
                         .overlay(alignment: .bottomTrailing) {
@@ -210,8 +214,7 @@ struct TryFlowView: View {
                     Button { start(profile: profile) } label: {
                         Label("Dene", systemImage: "sparkles").frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(.primary)
                     .disabled(d.type == nil || d.detecting)
                 }
                 .padding()
@@ -229,9 +232,9 @@ struct TryFlowView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(
-                    Capsule().fill(selected ? Color.accentColor.opacity(0.22) : Color.secondary.opacity(0.1))
+                    Capsule().fill(selected ? theme.accent.opacity(0.35) : theme.surface)
                 )
-                .overlay(Capsule().stroke(selected ? Color.accentColor : .clear, lineWidth: 1.5))
+                .overlay(Capsule().stroke(selected ? theme.accent : .clear, lineWidth: 1.5))
         }
         .buttonStyle(.plain)
     }
@@ -254,6 +257,7 @@ struct TryFlowView: View {
                     .padding(.bottom)
             }
             .navigationTitle("Kırp")
+            .themedScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

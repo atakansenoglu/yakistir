@@ -28,6 +28,8 @@ private struct ProfileForm: View {
     @State private var pendingPhoto: UIImage?
     @State private var showDeleteAll = false
     @State private var showDetails = false
+    @AppStorage(AppTheme.storageKey) private var themeRaw = AppTheme.default.rawValue
+    @Environment(\.theme) private var theme
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
     @State private var isLoadingPhoto = false
@@ -57,6 +59,7 @@ private struct ProfileForm: View {
             } footer: {
                 Text("Düz arka plan, tam boy, önden, iyi ışık.")
             }
+            .listRowBackground(theme.surface)
 
             Section {
                 NumberField(title: "Boy", unit: "cm", value: $profile.heightCm)
@@ -79,6 +82,20 @@ private struct ProfileForm: View {
             } footer: {
                 Text("Boy ve kilo, kıyafetin üzerindeki duruşunu daha gerçekçi yapar.")
             }
+            .listRowBackground(theme.surface)
+
+            Section("Görünüm") {
+                HStack(spacing: 28) {
+                    ForEach(AppTheme.allCases) { option in
+                        ThemeSwatch(option: option, selected: option.rawValue == themeRaw) {
+                            themeRaw = option.rawValue
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 6)
+            }
+            .listRowBackground(theme.surface)
             .focused($keyboardFocused)
 
             Section {
@@ -88,6 +105,7 @@ private struct ProfileForm: View {
                 Toggle("Face ID / şifre ile kilitle", isOn: $lockEnabled)
                     .disabled(!AppLock.canAuthenticate)
                 Button("Tüm verileri sil", role: .destructive) { showDeleteAll = true }
+                    .foregroundStyle(.red)   // keep the destructive colour under the themed text colour
             } header: {
                 Text("Gizlilik")
             } footer: {
@@ -95,7 +113,9 @@ private struct ProfileForm: View {
                      ? "Kilit açıkken uygulama açılışta ve 5 dakikadan uzun aradan sonra kimliğini sorar."
                      : "Bu cihazda şifre tanımlı olmadığı için kilit kullanılamıyor.")
             }
+            .listRowBackground(theme.surface)
         }
+        .themedScreen()
         .scrollDismissesKeyboard(.interactively)
         .onChange(of: lockEnabled) { old, new in
             // Turning the lock off requires proving you are the owner.
@@ -189,5 +209,32 @@ private struct ProfileForm: View {
         for p in (try? context.fetch(FetchDescriptor<Profile>())) ?? [] { context.delete(p) }
         try? context.save()
         ImageStore.shared.deleteAll()
+    }
+}
+
+/// A colour circle with the theme name; tapping it selects the theme.
+private struct ThemeSwatch: View {
+    let option: AppTheme
+    let selected: Bool
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 6) {
+                Circle()
+                    .fill(option.theme.accent)
+                    .frame(width: 44, height: 44)
+                    .overlay(Circle().stroke(option.theme.surface, lineWidth: 4).padding(-4))
+                    .overlay(Circle().stroke(selected ? option.theme.accent : .clear, lineWidth: 2).padding(-8))
+                    .overlay {
+                        if selected { Image(systemName: "checkmark").font(.headline).foregroundStyle(option.theme.onAccent) }
+                    }
+                    .padding(8)
+                Text(option.title).font(.subheadline.weight(selected ? .semibold : .regular))
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(option.title)
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

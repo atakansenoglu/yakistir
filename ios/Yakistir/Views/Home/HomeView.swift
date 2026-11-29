@@ -13,6 +13,7 @@ struct HomeView: View {
     @Binding var path: [HomeRoute]
     @State private var shown: TryOn?
     @State private var showPrivacy = false
+    @Environment(\.theme) private var theme
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -25,8 +26,7 @@ struct HomeView: View {
                         }
                         .frame(maxWidth: .infinity, minHeight: 170)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .buttonBorderShape(.roundedRectangle(radius: 24))
+                    .buttonStyle(.primary(cornerRadius: 24))
 
                     if !tryOns.isEmpty { recent }
 
@@ -35,7 +35,7 @@ struct HomeView: View {
                             .font(.footnote.weight(.medium))
                             .padding(.horizontal, 12)
                             .padding(.vertical, 7)
-                            .background(Capsule().fill(Color.secondary.opacity(0.12)))
+                            .background(Capsule().fill(theme.surface))
                     }
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
@@ -44,6 +44,7 @@ struct HomeView: View {
                 .padding()
             }
             .navigationTitle("Yakıştır")
+            .themedScreen()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button { path.append(.profile) } label: {
@@ -86,7 +87,7 @@ struct HomeView: View {
                 HStack(spacing: 10) {
                     ForEach(tryOns.prefix(12)) { tryOn in
                         Button { shown = tryOn } label: {
-                            Color.secondary.opacity(0.08)
+                            theme.surface
                                 .overlay { StoredImage(path: tryOn.resultImagePath, contentMode: .fill) }
                                 .frame(width: 104, height: 138)
                                 .clipShape(RoundedRectangle(cornerRadius: 14))

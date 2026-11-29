@@ -69,14 +69,15 @@ final class AppLock {
 
 struct LockScreen: View {
     var onUnlock: () -> Void
+    @Environment(\.theme) private var theme
 
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
+            theme.background.ignoresSafeArea()
             VStack(spacing: 16) {
                 Image(systemName: "lock.fill").font(.system(size: 44)).foregroundStyle(.secondary)
                 Text("Yakıştır kilitli").font(.title3.weight(.semibold))
-                Button("Kilidi aç", action: onUnlock).buttonStyle(.borderedProminent)
+                Button("Kilidi aç", action: onUnlock).buttonStyle(.primary)
             }
         }
     }
@@ -84,9 +85,11 @@ struct LockScreen: View {
 
 /// Opaque cover over app content (app switcher, Control Center, …).
 struct PrivacyCover: View {
+    @Environment(\.theme) private var theme
+
     var body: some View {
         ZStack {
-            Color(.systemBackground).ignoresSafeArea()
+            theme.background.ignoresSafeArea()
             Image(systemName: "hanger").font(.system(size: 44)).foregroundStyle(.secondary)
         }
     }

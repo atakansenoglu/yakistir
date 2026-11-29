@@ -4,10 +4,11 @@ import SwiftUI
 struct GeneratingOverlay: View {
     let startedAt: Date
     var onCancel: () -> Void
+    @Environment(\.theme) private var theme
 
     var body: some View {
         ZStack {
-            Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
+            theme.background.opacity(0.97).ignoresSafeArea()
             VStack(spacing: 16) {
                 ProgressView().controlSize(.large)
                 Text("Deneniyor…").font(.title3.weight(.semibold))

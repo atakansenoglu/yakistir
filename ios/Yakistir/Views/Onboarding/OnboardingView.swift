@@ -7,6 +7,7 @@ struct OnboardingView: View {
     static let personalNote = ""
 
     var onFinish: () -> Void
+    @Environment(\.theme) private var theme
 
     var body: some View {
         VStack(spacing: 22) {
@@ -22,7 +23,7 @@ struct OnboardingView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(14)
-                .background(RoundedRectangle(cornerRadius: 14).fill(Color.secondary.opacity(0.1)))
+                .background(RoundedRectangle(cornerRadius: 14).fill(theme.surface))
             if !Self.personalNote.isEmpty {
                 Text(Self.personalNote)
                     .font(.callout.italic())
@@ -33,12 +34,11 @@ struct OnboardingView: View {
             Button(action: onFinish) {
                 Text("Başla").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(.primary)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color(.systemBackground).ignoresSafeArea())
+        .background(theme.background.ignoresSafeArea())
     }
 }
 

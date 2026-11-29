@@ -18,8 +18,26 @@ export interface Measurements {
   hipCm?: number;
 }
 
+// Finer garment type chosen by the user; tells the model which piece to take
+// when the product image shows several.
+export const GARMENT_TYPES = ["outerwear", "shirt", "tshirt", "sweater", "trousers", "skirt", "shorts", "dress"] as const;
+export type GarmentType = (typeof GARMENT_TYPES)[number];
+
+export const GARMENT_TYPE_INFO: Record<GarmentType, { category: Category; text: string }> = {
+  outerwear: { category: "top", text: "the jacket or coat (outerwear)" },
+  shirt: { category: "top", text: "the shirt or blouse" },
+  tshirt: { category: "top", text: "the T-shirt or top" },
+  sweater: { category: "top", text: "the sweater or cardigan" },
+  trousers: { category: "bottom", text: "the trousers" },
+  skirt: { category: "bottom", text: "the skirt" },
+  shorts: { category: "bottom", text: "the shorts" },
+  dress: { category: "dress", text: "the dress" },
+};
+
 export interface PromptInput {
   category: Category;
+  garmentType?: GarmentType;
+  garmentNote?: string;
   measurements: Measurements;
   bodyType?: BodyType;
   skinTone?: SkinTone;
@@ -37,6 +55,20 @@ const CATEGORY_KEEP: Record<Category, string> = {
   dress: "Replace her top and bottom with the dress; keep her own shoes and outerwear from image 1 unless the dress clearly covers them.",
 };
 
+const OUTERWEAR_KEEP =
+  "Put it on over her own clothes from image 1: keep her own top, bottom and shoes. Anything visible under the open garment must be her own top from image 1, not anything worn under it in image 2.";
+
+export function garmentText(input: PromptInput): string {
+  const base = input.garmentType ? GARMENT_TYPE_INFO[input.garmentType].text : CATEGORY_TEXT[input.category];
+  const note = input.garmentNote?.trim();
+  return note ? `${base} described as "${note}"` : base;
+}
+
+export function keepText(input: PromptInput): string {
+  if (input.garmentType === "outerwear") return OUTERWEAR_KEEP;
+  return CATEGORY_KEEP[input.category];
+}
+
 export function describeBody(input: PromptInput): string {
   const m = input.measurements;
   const parts: string[] = [];
@@ -52,7 +84,7 @@ export function describeBody(input: PromptInput): string {
 
 export const DEFAULT_TEMPLATE = [
   "You are a virtual fitting room.",
-  "Image 1 is a full-body photo of a woman. Image 2 is a product image of {{garment}}, possibly a cropped online-store screenshot.",
+  "Image 1 is a full-body photo of a woman. Image 2 is a product image containing {{garment}}, possibly a cropped online-store screenshot that may also show other items.",
   "Create a single realistic photo of the woman from image 1 wearing {{garment}} from image 2.",
   "Rules:",
   "- Keep her face, hair, skin tone, body shape and pose exactly as in image 1. Her face must stay clearly recognizable.",
@@ -66,7 +98,7 @@ export const DEFAULT_TEMPLATE = [
 
 export function buildPrompt(input: PromptInput, template: string = DEFAULT_TEMPLATE): string {
   return template
-    .replaceAll("{{garment}}", CATEGORY_TEXT[input.category])
+    .replaceAll("{{garment}}", garmentText(input))
     .replaceAll("{{body}}", describeBody(input))
-    .replaceAll("{{keep}}", CATEGORY_KEEP[input.category]);
+    .replaceAll("{{keep}}", keepText(input));
 }

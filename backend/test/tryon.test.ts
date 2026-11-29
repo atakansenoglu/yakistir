@@ -135,3 +135,20 @@ test("default prompt forbids copying extra items from the product image", () => 
   assert.match(p, /Transfer ONLY that one garment/);
   assert.match(p, /her own top from image 1/);
 });
+
+test("garmentType sets category and the note names the exact piece", async () => {
+  const cap: { body?: any } = {};
+  const res = await handleTryOn(
+    req(form({ category: null, garmentType: "outerwear", garmentNote: 'bej\ntrençkot "uzun"' })),
+    ENV,
+    { ...quiet, fetchImpl: fakeFetch(cap, { output_image: { data: "AQ==" } }) },
+  );
+  assert.equal(res.status, 200);
+  const text = cap.body.input[0].text as string;
+  assert.match(text, /the jacket or coat \(outerwear\) described as "bej trençkot uzun"/);
+  assert.match(text, /Put it on over her own clothes/);
+});
+
+test("unknown garmentType is rejected", async () => {
+  assert.equal((await handleTryOn(req(form({ garmentType: "hat" })), ENV, quiet)).status, 400);
+});

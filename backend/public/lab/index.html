@@ -54,8 +54,10 @@
       <label for="garment">Giysi görseli / ekran görüntüsü</label>
       <input id="garment" type="file" accept="image/*">
       <div class="thumbs"><img id="pPrev" alt="" hidden><img id="gPrev" alt="" hidden></div>
-      <label for="category">Kategori</label>
-      <select id="category"><option value="top">Üst</option><option value="bottom">Alt</option><option value="dress">Elbise</option></select>
+      <label for="garmentType">Parça türü</label>
+      <select id="garmentType"><option value="outerwear">Ceket / mont</option><option value="shirt">Gömlek / bluz</option><option value="tshirt">Tişört / üst</option><option value="sweater">Kazak / hırka</option><option value="trousers">Pantolon</option><option value="skirt">Etek</option><option value="shorts">Şort</option><option value="dress">Elbise</option></select>
+      <label for="garmentNote">Kısa not (isteğe bağlı, örn. "bej trençkot")</label>
+      <input id="garmentNote" type="text" maxlength="80">
       <div class="row">
         <div><label for="heightCm">Boy (cm)</label><input id="heightCm" type="number" min="120" max="220"></div>
         <div><label for="weightKg">Kilo (kg)</label><input id="weightKg" type="number" min="30" max="200"></div>
@@ -180,13 +182,13 @@
     const fd = new FormData();
     fd.append("person", prepared.person, "person.jpg");
     fd.append("garment", prepared.garment, "garment.jpg");
-    for (const id of ["category", "heightCm", "weightKg", "bustCm", "waistCm", "hipCm", "bodyType", "skinTone", "aspectRatio"]) {
+    for (const id of ["garmentType", "garmentNote", "heightCm", "weightKg", "bustCm", "waistCm", "hipCm", "bodyType", "skinTone", "aspectRatio"]) {
       if ($(id).value) fd.append(id, $(id).value);
     }
     const custom = $("template").value.trim();
     if (custom) fd.append("promptTemplate", custom);
 
-    const run = { n: runs.length + 1, category: $("category").selectedOptions[0].text, custom: Boolean(custom) };
+    const run = { n: runs.length + 1, category: $("garmentType").selectedOptions[0].text + ($("garmentNote").value.trim() ? ` (${$("garmentNote").value.trim()})` : ""), custom: Boolean(custom) };
     runs.push(run);
     render();
     $("status").textContent = "Gönderildi, yaklaşık 30 sn sürebilir…";

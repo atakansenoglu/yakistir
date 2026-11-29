@@ -6,7 +6,7 @@ Plan: https://claude.ai/artifact/1X1PiHeR3VtFdJDZcoHTxL
 ## Backend (Vercel)
 
 - `POST /api/tryon` — multipart: `person`, `garment` (JPEG/PNG/WebP/HEIC, en fazla 2 MB, yaklaşık 1024 px),
-  `category` (`top` | `bottom` | `dress`), isteğe bağlı `heightCm`, `weightKg`, `bustCm`, `waistCm`, `hipCm`,
+  `garmentType` (`outerwear` | `shirt` | `tshirt` | `sweater` | `trousers` | `skirt` | `shorts` | `dress`; eski `category` da kabul edilir), isteğe bağlı `garmentNote` (en fazla 80 karakter), `heightCm`, `weightKg`, `bustCm`, `waistCm`, `hipCm`,
   `bodyType`, `skinTone`. Header: `x-app-key`. Yanıt: görselin kendisi; `X-Duration-Ms`, `X-Model`.
   Hata: `{ "error": { "code", "message" } }` (401, 400, 422 model reddetti, 429 günlük sınır, 502, 504).
 - `GET /api/health` — sunucu ayarlı mı.

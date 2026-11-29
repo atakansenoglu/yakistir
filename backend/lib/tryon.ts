@@ -6,10 +6,13 @@ import { ProviderError, generateTryOn, type ImageInput } from "./gemini.js";
 import {
   BODY_TYPES,
   CATEGORIES,
+  GARMENT_TYPES,
+  GARMENT_TYPE_INFO,
   SKIN_TONES,
   buildPrompt,
   type BodyType,
   type Category,
+  type GarmentType,
   type Measurements,
   type SkinTone,
 } from "./prompt.js";
@@ -80,8 +83,13 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
     return json(400, "bad_request", "Send multipart/form-data");
   }
 
-  const category = oneOf(form, "category", CATEGORIES);
-  if (!category || category === "invalid") return json(400, "bad_request", "category must be top, bottom or dress");
+  const garmentType = oneOf<GarmentType>(form, "garmentType", GARMENT_TYPES);
+  if (garmentType === "invalid") return json(400, "bad_request", `garmentType must be one of ${GARMENT_TYPES.join(", ")}`);
+  const category = garmentType ? GARMENT_TYPE_INFO[garmentType].category : oneOf(form, "category", CATEGORIES);
+  if (!category || category === "invalid") return json(400, "bad_request", "send garmentType, or category top, bottom or dress");
+
+  const rawNote = form.get("garmentNote");
+  const garmentNote = typeof rawNote === "string" ? rawNote.replace(/[\r\n"]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 80) : "";
 
   const measurements: Measurements = {};
   const ranges: [keyof Measurements, number, number][] = [
@@ -116,7 +124,7 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
   const template = form.get("promptTemplate");
   const aspectRatio = form.get("aspectRatio");
   const prompt = buildPrompt(
-    { category: category as Category, measurements, bodyType, skinTone },
+    { category: category as Category, garmentType, garmentNote: garmentNote || undefined, measurements, bodyType, skinTone },
     typeof template === "string" && template.trim() ? template : undefined,
   );
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
@@ -134,7 +142,7 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
       fetchImpl: deps.fetchImpl,
     });
     const ms = now() - started;
-    log({ event: "tryon", ok: true, ms, model, category });
+    log({ event: "tryon", ok: true, ms, model, category, garmentType });
     return new Response(new Blob([Buffer.from(image.data)]), {
       status: 200,
       headers: {

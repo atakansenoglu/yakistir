@@ -35,6 +35,16 @@ Her madde ayrı, kendi içinde biten bir commit olsun (her commit'ten sonra derl
    - Bir sabitten okunan isteğe bağlı kişisel not satırı (boş = gizli)
    - "Başla" düğmesi → profil fotoğrafı.
 
+8. **Renk teması (Atakan, 29 Kasım):**
+   - İki tema: "Pembe" (varsayılan) ve "Mavi".
+   - Pastel, göz yormayan tonlar.
+     - Pembe: zemin #FFF7F9, yüzey #FDEDF2, vurgu #E58FAA, metin #3A2E33.
+     - Mavi: zemin #F5F9FD, yüzey #E8F1FA, vurgu #6FA3D6, metin #2B333B.
+   - Karanlık modda aynı vurgu biraz koyulaştırılmış, zemin koyu gri.
+   - Tüm ekranlar tek bir `Theme` (Environment) üzerinden renk alsın; sabit renk kalmasın. Vurgu rengi `.tint` ile uygulansın.
+   - Profil > "Görünüm" bölümünde tema seçici: "Pembe" ve "Mavi" (iki renk dairesi). Seçim `@AppStorage` ile saklanır.
+   - Arayüzde "kadın/erkek" yazmaz, sadece renk adları görünür.
+
 **Gizlilik metni:** "Fotoğrafların yalnızca bu telefonda saklanır. Sadece deneme anında görseli oluşturmak için şifreli bağlantıyla gönderilir; sunucumuz hiçbir şeyi kaydetmez."
 
 Bitince (ya da durursan) commit hash'lerini ve kalanları yaz. Telefona kurma; Atakan test edecek.

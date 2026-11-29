@@ -112,7 +112,7 @@ struct TryOnAPIResponseTests {
         (401, "unauthorized", "Uygulama anahtarı hatalı."),
         (422, "blocked", "Bu görseli model işlemedi, başka bir giysi dene."),
         (429, "daily_limit", "Günlük deneme sınırına ulaşıldı. Yarın tekrar dene."),
-        (503, "quota", "Günlük deneme sınırına ulaşıldı. Yarın tekrar dene."),
+        (503, "quota", "Şu an çok yoğun, birazdan tekrar dene."),
         (504, "timeout", "Yanıt gecikti, tekrar dene."),
         (502, "no_image", "Görsel üretilemedi, tekrar dene."),
     ])

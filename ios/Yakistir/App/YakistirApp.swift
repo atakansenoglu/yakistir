@@ -5,6 +5,7 @@ import SwiftData
 struct YakistirApp: App {
     @Environment(\.scenePhase) private var scenePhase
     @State private var lock = AppLock()
+    @State private var overlay = OverlayWindow()
     @AppStorage(OnboardingView.doneKey) private var didOnboard = false
 
     var body: some Scene {
@@ -22,15 +23,31 @@ struct YakistirApp: App {
                         PrivacyCover()
                     }
                 }
-                .task { await lock.autoUnlock() }
+                .task {
+                    updateOverlay()
+                    await lock.autoUnlock()
+                }
+                .onChange(of: lock.isLocked) { updateOverlay() }
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .background: lock.didEnterBackground()
                     case .active: Task { await lock.autoUnlock() }
                     default: break
                     }
+                    updateOverlay()
                 }
         }
         .modelContainer(for: [Profile.self, Garment.self, TryOn.self])
+    }
+
+    /// Mirrors the in-window overlay into a top-level window so it also covers sheets.
+    private func updateOverlay() {
+        if lock.isLocked {
+            overlay.show(LockScreen { Task { await lock.unlockIfNeeded() } })
+        } else if scenePhase != .active {
+            overlay.show(PrivacyCover())
+        } else {
+            overlay.hide()
+        }
     }
 }

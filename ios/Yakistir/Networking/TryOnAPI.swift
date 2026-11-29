@@ -53,7 +53,8 @@ enum TryOnAPI {
                 switch code {
                 case "unauthorized": return "Uygulama anahtarı hatalı."
                 case "blocked": return "Bu görseli model işlemedi, başka bir giysi dene."
-                case "daily_limit", "quota": return "Günlük deneme sınırına ulaşıldı. Yarın tekrar dene."
+                case "daily_limit": return "Günlük deneme sınırına ulaşıldı. Yarın tekrar dene."
+                case "quota": return "Şu an çok yoğun, birazdan tekrar dene."
                 case "timeout": return "Yanıt gecikti, tekrar dene."
                 case "no_image", "upstream": return "Görsel üretilemedi, tekrar dene."
                 case "bad_request": return "İstek hatalı: \(message). Profil bilgilerini kontrol et."

@@ -49,7 +49,7 @@ struct TryOnResultView: View {
                         Label("Yeniden üret", systemImage: "arrow.clockwise").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered)
-                    .disabled(current.garment == nil || profiles.first?.photoPath == nil)
+                    .disabled(current.garment == nil || profiles.first?.photoUsable != true)
 
                     Button {
                         Task { await saveToPhotos() }

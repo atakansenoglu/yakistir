@@ -2,10 +2,19 @@ import Foundation
 import UIKit
 
 /// Stores images as JPEGs under Application Support/Images, protected with
-/// NSFileProtectionComplete and excluded from iCloud backup.
+/// NSFileProtectionComplete (results: completeUnlessOpen) and excluded from iCloud backup.
 /// Models keep the returned relative path, never an absolute one (the container path changes).
 struct ImageStore {
-    enum Folder: String { case profile, garments, results }
+    enum Folder: String {
+        case profile, garments, results
+
+        /// Results are written while a try-on may finish with the phone locked, so they use
+        /// "complete unless open"; everything else is unreadable while the phone is locked.
+        var protection: FileProtectionType { self == .results ? .completeUnlessOpen : .complete }
+        var writeOption: Data.WritingOptions {
+            self == .results ? .completeFileProtectionUnlessOpen : .completeFileProtection
+        }
+    }
 
     enum StoreError: Error { case encodingFailed }
 
@@ -30,7 +39,7 @@ struct ImageStore {
         let dir = try directory(for: folder)
         let name = "\(UUID().uuidString).jpg"
         let url = dir.appendingPathComponent(name)
-        try data.write(to: url, options: [.atomic, .completeFileProtection])
+        try data.write(to: url, options: [.atomic, folder.writeOption])
         return "\(folder.rawValue)/\(name)"
     }
 
@@ -57,7 +66,7 @@ struct ImageStore {
         var dir = root.appendingPathComponent(folder.rawValue, isDirectory: true)
         if !fm.fileExists(atPath: dir.path) {
             try fm.createDirectory(at: dir, withIntermediateDirectories: true,
-                                   attributes: [.protectionKey: FileProtectionType.complete])
+                                   attributes: [.protectionKey: folder.protection])
             var values = URLResourceValues()
             values.isExcludedFromBackup = true
             try? dir.setResourceValues(values)

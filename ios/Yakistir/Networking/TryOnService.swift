@@ -19,6 +19,13 @@ enum TryOnService {
 
     static func generate(garment: Garment, profile: Profile, context: ModelContext) async throws -> TryOn {
         guard profile.photoUsable else { throw ServiceError.photoNotUsable }
+        // Keep running for a while if the user leaves the app or locks the phone mid-request.
+        var taskID = UIBackgroundTaskIdentifier.invalid
+        taskID = UIApplication.shared.beginBackgroundTask(withName: "tryon") {
+            UIApplication.shared.endBackgroundTask(taskID)
+            taskID = .invalid
+        }
+        defer { if taskID != .invalid { UIApplication.shared.endBackgroundTask(taskID) } }
         guard let photoPath = profile.photoPath,
               let person = try? Data(contentsOf: ImageStore.shared.url(for: photoPath)) else {
             throw ServiceError.missingProfilePhoto
@@ -54,6 +61,23 @@ enum TryOnService {
 
     static func delete(_ tryOn: TryOn, context: ModelContext) {
         ImageStore.shared.delete(tryOn.resultImagePath)
+        let photo = tryOn.profilePhotoPath
         context.delete(tryOn)
+        try? context.save()
+        if let photo { deletePhotoIfUnused(photo, context: context) }
+    }
+
+    /// Whether any saved result was made from this profile photo.
+    static func isPhotoUsed(_ path: String, context: ModelContext) -> Bool {
+        let p: String? = path
+        let count = (try? context.fetchCount(FetchDescriptor<TryOn>(predicate: #Predicate { $0.profilePhotoPath == p }))) ?? 0
+        return count > 0
+    }
+
+    /// Removes an old profile photo once neither the profile nor any result refers to it.
+    static func deletePhotoIfUnused(_ path: String, context: ModelContext) {
+        let current = (try? context.fetch(FetchDescriptor<Profile>()))?.first?.photoPath
+        guard path != current, !isPhotoUsed(path, context: context) else { return }
+        ImageStore.shared.delete(path)
     }
 }

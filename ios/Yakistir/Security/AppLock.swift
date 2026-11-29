@@ -60,7 +60,7 @@ struct LockScreen: View {
 
     var body: some View {
         ZStack {
-            Rectangle().fill(.regularMaterial).ignoresSafeArea()
+            Color(.systemBackground).ignoresSafeArea()
             VStack(spacing: 16) {
                 Image(systemName: "lock.fill").font(.system(size: 44)).foregroundStyle(.secondary)
                 Text("Yakıştır kilitli").font(.title3.weight(.semibold))
@@ -70,12 +70,40 @@ struct LockScreen: View {
     }
 }
 
-/// Covers app content in the app switcher.
+/// Opaque cover over app content (app switcher, Control Center, …).
 struct PrivacyCover: View {
     var body: some View {
         ZStack {
-            Rectangle().fill(.ultraThickMaterial).ignoresSafeArea()
+            Color(.systemBackground).ignoresSafeArea()
             Image(systemName: "hanger").font(.system(size: 44)).foregroundStyle(.secondary)
         }
+    }
+}
+
+/// A separate window above everything in the app, including sheets and full-screen covers,
+/// used for the lock screen and the privacy cover.
+@MainActor
+final class OverlayWindow {
+    private var window: UIWindow?
+
+    func show(_ content: some View) {
+        guard let scene = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .first(where: { $0.activationState != .unattached }) else { return }
+        if window == nil || window?.windowScene !== scene {
+            let w = UIWindow(windowScene: scene)
+            w.windowLevel = .alert + 1
+            window = w
+        }
+        let host = UIHostingController(rootView: AnyView(content))
+        host.view.backgroundColor = .clear
+        window?.rootViewController = host
+        window?.isHidden = false
+    }
+
+    func hide() {
+        window?.isHidden = true
+        window?.rootViewController = nil
+        window = nil
     }
 }

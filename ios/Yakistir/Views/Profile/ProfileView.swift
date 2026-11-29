@@ -181,8 +181,10 @@ private struct ProfileForm: View {
 
     private func store(_ resized: UIImage, check: String) {
         guard let path = try? ImageStore.shared.save(resized, in: .profile, quality: 0.9) else { return }
-        if let old = profile.photoPath { ImageStore.shared.delete(old) }
+        let old = profile.photoPath
         profile.photoPath = path
+        // Results keep showing the photo they were made from, so only delete it when unused.
+        if let old, !TryOnService.isPhotoUsed(old, context: context) { ImageStore.shared.delete(old) }
         profile.photoCheck = check
         profile.updatedAt = .now
     }

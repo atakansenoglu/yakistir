@@ -4,7 +4,7 @@ import SwiftUI
 struct OnboardingView: View {
     static let doneKey = "didFinishOnboarding"
     /// Optional personal line under the text; leave empty to hide it.
-    static let personalNote = ""
+    static let personalNote = "Şimdilik sadece prenses periler kullanabilir 🧚‍♀️"
 
     var onFinish: () -> Void
     @Environment(\.theme) private var theme

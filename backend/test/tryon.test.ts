@@ -5,7 +5,7 @@ import { resetCountersForTests } from "../lib/guard.js";
 import { buildPrompt } from "../lib/prompt.js";
 import { extractImage } from "../lib/gemini.js";
 
-const ENV: Env = { GEMINI_API_KEY: "g-key", APP_SHARED_KEY: "secret", DAILY_LIMIT: "2" };
+const ENV: Env = { GEMINI_API_KEY: "g-key", APP_SHARED_KEY: "secret", DAILY_LIMIT: "2", USD_TRY_RATE: "40" };
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
 
 function form(overrides: Record<string, string | Blob | null> = {}): FormData {
@@ -176,10 +176,23 @@ test("thinking level is sent and usage comes back with a cost estimate", async (
   const usage = JSON.parse(res.headers.get("x-usage") ?? "{}");
   assert.equal(usage.imageOutputTokens, 1120);
   assert.equal(usage.estimatedUsd, 0.0366); // 1000*1.5 + 1120*30 + 200*7.5 per 1M
+  assert.equal(usage.usdTryRate, 40);
+  assert.equal(usage.estimatedTry, 1.46);
 });
 
 test("no thinking level means no generation_config", async () => {
   const cap: { body?: any } = {};
   await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch(cap, { output_image: { data: "AQ==" } }) });
   assert.equal(cap.body.generation_config, undefined);
+});
+
+test("live rate is fetched when no fixed rate is set, and failures are tolerated", async () => {
+  const { usdToTry, resetRateCacheForTests } = await import("../lib/rate.js");
+  resetRateCacheForTests();
+  const ok = (async () => new Response(JSON.stringify({ rates: { TRY: 41.5 } }))) as unknown as typeof fetch;
+  assert.equal(await usdToTry(undefined, ok, 0), 41.5);
+  const broken = (async () => { throw new Error("down"); }) as unknown as typeof fetch;
+  assert.equal(await usdToTry(undefined, broken, 1), 41.5); // served from cache
+  resetRateCacheForTests();
+  assert.equal(await usdToTry(undefined, broken, 2), undefined);
 });

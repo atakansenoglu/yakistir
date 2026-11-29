@@ -93,6 +93,7 @@
           <span>Ort. maliyet: <b id="sUsd">–</b></span>
         </div>
         <p class="note" id="byLevel" style="margin:0 0 6px"></p>
+        <p class="note" id="rateNote" style="margin:0 0 6px"></p>
         <p class="note" style="margin:0">Hedef: 15 denemenin en az 12'si iyi, hata oranı %10'un altında, süre yaklaşık 30 sn.</p>
       </div>
       <div class="results" id="results"></div>
@@ -143,6 +144,10 @@
     if (r.ok) $("template").value = j.template; else $("status").textContent = j.error?.message || "Şablon alınamadı";
   });
 
+  // Cost in lira when the server sent a rate, otherwise in dollars.
+  const cost = (r) => (r.usage.estimatedTry != null ? r.usage.estimatedTry : r.usage.estimatedUsd);
+  const money = (v, isTry) => (isTry ? v.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ₺" : "$" + v.toFixed(4));
+
   function render() {
     const voted = runs.filter((r) => r.vote);
     const done = runs.filter((r) => r.ok !== undefined && !r.inputError);
@@ -152,17 +157,19 @@
     $("sErr").textContent = done.length - ok.length;
     $("sAll").textContent = done.length;
     const costed = ok.filter((r) => r.usage);
-    $("sUsd").textContent = costed.length ? "$" + (costed.reduce((a, r) => a + r.usage.estimatedUsd, 0) / costed.length).toFixed(4) : "–";
+    $("sUsd").textContent = costed.length ? money(costed.reduce((a, r) => a + cost(r), 0) / costed.length, costed.every((r) => r.usage.estimatedTry != null)) : "–";
     const levels = {};
     for (const r of ok) {
       if (!levels[r.level]) levels[r.level] = { n: 0, good: 0, voted: 0, usd: 0, costed: 0, ms: 0 };
       const L = levels[r.level];
       L.n++; L.ms += r.ms;
       if (r.vote) { L.voted++; if (r.vote === "good") L.good++; }
-      if (r.usage) { L.usd += r.usage.estimatedUsd; L.costed++; }
+      if (r.usage) { L.usd += cost(r); L.costed++; L.try = (L.try ?? true) && r.usage.estimatedTry != null; }
     }
+    const rated = costed.find((r) => r.usage.usdTryRate);
+    $("rateNote").textContent = rated ? `Kur: 1 $ = ${rated.usage.usdTryRate.toLocaleString("tr-TR")} ₺ (günlük kur, tahmini maliyet)` : "";
     $("byLevel").textContent = Object.entries(levels).map(([k, L]) =>
-      `${k}: ${L.good}/${L.voted} iyi, ort. ${(L.ms / L.n / 1000).toFixed(1)} sn` + (L.costed ? `, ort. $${(L.usd / L.costed).toFixed(4)}` : "")).join(" · ");
+      `${k}: ${L.good}/${L.voted} iyi, ort. ${(L.ms / L.n / 1000).toFixed(1)} sn` + (L.costed ? `, ort. ${money(L.usd / L.costed, L.try)}` : "")).join(" · ");
     $("sMs").textContent = ok.length ? (ok.reduce((a, r) => a + r.ms, 0) / ok.length / 1000).toFixed(1) + " sn" : "–";
 
     const box = $("results");
@@ -173,7 +180,7 @@
       if (r.url) { const img = document.createElement("img"); img.src = r.url; img.alt = "Sonuç " + r.n; el.append(img); }
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = `#${r.n} · ${r.category}` + (r.ms ? ` · ${(r.ms / 1000).toFixed(1)} sn` : "") + (r.model ? ` · ${r.model}` : "") + (r.level ? ` · düşünme: ${r.level}` : "") + (r.usage ? ` · ${r.usage.totalTokens} token (düşünme ${r.usage.thoughtTokens}) · ~$${r.usage.estimatedUsd.toFixed(4)}` : "") + (r.custom ? " · özel prompt" : "");
+      meta.textContent = `#${r.n} · ${r.category}` + (r.ms ? ` · ${(r.ms / 1000).toFixed(1)} sn` : "") + (r.model ? ` · ${r.model}` : "") + (r.level ? ` · düşünme: ${r.level}` : "") + (r.usage ? ` · ${r.usage.totalTokens} token (düşünme ${r.usage.thoughtTokens}) · ~${money(cost(r), r.usage.estimatedTry != null)}` : "") + (r.custom ? " · özel prompt" : "");
       el.append(meta);
       if (r.ok === undefined) { const p = document.createElement("div"); p.className = "meta"; p.textContent = "Üretiliyor…"; el.append(p); }
       if (r.error) { const p = document.createElement("div"); p.className = "err"; p.textContent = r.error; el.append(p); }

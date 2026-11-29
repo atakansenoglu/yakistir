@@ -35,6 +35,8 @@ export interface Usage {
   imageOutputTokens: number;
   totalTokens: number;
   estimatedUsd: number;
+  estimatedTry?: number;
+  usdTryRate?: number;
 }
 
 export interface TryOnResult extends GeneratedImage {

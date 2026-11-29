@@ -2,6 +2,7 @@
 // Privacy: images and measurements are never logged or stored; only timing and error codes are.
 
 import { ALLOWED_MIME, MAX_IMAGE_BYTES, checkAppKey, takeDailySlot } from "./guard.js";
+import { usdToTry } from "./rate.js";
 import { ProviderError, THINKING_LEVELS, generateTryOn, type ImageInput, type ThinkingLevel } from "./gemini.js";
 import {
   BODY_TYPES,
@@ -24,10 +25,12 @@ export interface Env {
   GEMINI_API_REVISION?: string;
   DAILY_LIMIT?: string;
   GEMINI_THINKING_LEVEL?: string;
+  USD_TRY_RATE?: string;
 }
 
 export interface Deps {
   fetchImpl?: typeof fetch;
+  rateFetch?: typeof fetch;
   now?: () => number;
   log?: (line: Record<string, unknown>) => void;
 }
@@ -147,6 +150,13 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
       signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       fetchImpl: deps.fetchImpl,
     });
+    if (image.usage) {
+      const rate = await usdToTry(env.USD_TRY_RATE, deps.rateFetch);
+      if (rate) {
+        image.usage.usdTryRate = Math.round(rate * 100) / 100;
+        image.usage.estimatedTry = Math.round(image.usage.estimatedUsd * rate * 100) / 100;
+      }
+    }
     const ms = now() - started;
     log({ event: "tryon", ok: true, ms, model, category, garmentType, thinkingLevel, usage: image.usage });
     return new Response(new Blob([Buffer.from(image.data)]), {

@@ -1,0 +1,403 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3349E195FF1EB14D10A9E4F6 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84196DE0F940D9DEF9C596FC /* AppConfig.swift */; };
+		44A609A5E276ADA64CBA4542 /* PlaceholderTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C9534A20D612EFAAF9E76F3 /* PlaceholderTabs.swift */; };
+		45C82489BA2FE5F4DDBAC826 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC7D72F1B38C58969F7964E /* RootTabView.swift */; };
+		5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85CBEBC3577D382F0E3FD472 /* TryOn.swift */; };
+		629F1BBB4384FE27B1799E1E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16AE4029A4BEA98608AE163A /* Assets.xcassets */; };
+		7793CA852B66D24401D58C5E /* ImageStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8449A9D43120B06EE3140711 /* ImageStore.swift */; };
+		7E6344B28FCFCB66B01CC34A /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75985348D53C7B9DE4A96A2C /* Enums.swift */; };
+		BEDD66C0C8226A54C513EC9B /* YakistirApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */; };
+		E32A302B21A3EDBBF364E421 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A747EE9E7E493519E2D1A83 /* Profile.swift */; };
+		EC8300FD928AC717859FD70F /* Garment.swift in Sources */ = {isa = PBXBuildFile; fileRef = D68996DA42A008158CE47DE5 /* Garment.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		044AF03B64DEBAB536CB80EA /* Yakistir.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Yakistir.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		11AE06C649080865AB5B8480 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		16AE4029A4BEA98608AE163A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2A747EE9E7E493519E2D1A83 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		4B3173F292E40DAEB22C1D36 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		75985348D53C7B9DE4A96A2C /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
+		84196DE0F940D9DEF9C596FC /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		8449A9D43120B06EE3140711 /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
+		85CBEBC3577D382F0E3FD472 /* TryOn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOn.swift; sourceTree = "<group>"; };
+		9C9534A20D612EFAAF9E76F3 /* PlaceholderTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaceholderTabs.swift; sourceTree = "<group>"; };
+		A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YakistirApp.swift; sourceTree = "<group>"; };
+		BEC7D72F1B38C58969F7964E /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
+		D68996DA42A008158CE47DE5 /* Garment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Garment.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		3707D4F933A62CB2CD187C99 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				11AE06C649080865AB5B8480 /* Config.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		54067748C2B3A15985B69784 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				044AF03B64DEBAB536CB80EA /* Yakistir.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		58A3A689AA2D29C11FACE391 /* Storage */ = {
+			isa = PBXGroup;
+			children = (
+				8449A9D43120B06EE3140711 /* ImageStore.swift */,
+			);
+			path = Storage;
+			sourceTree = "<group>";
+		};
+		7BFFAB0043BE43910A932DE0 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				9C9534A20D612EFAAF9E76F3 /* PlaceholderTabs.swift */,
+				BEC7D72F1B38C58969F7964E /* RootTabView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		92358EFBF26F76E338B8D5A1 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				75985348D53C7B9DE4A96A2C /* Enums.swift */,
+				D68996DA42A008158CE47DE5 /* Garment.swift */,
+				2A747EE9E7E493519E2D1A83 /* Profile.swift */,
+				85CBEBC3577D382F0E3FD472 /* TryOn.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		A199F79A7555E147E87D36CF = {
+			isa = PBXGroup;
+			children = (
+				CBCC891B3F0BCD4EC43EC592 /* Yakistir */,
+				54067748C2B3A15985B69784 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C5E39D87FE93631CD7022763 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				16AE4029A4BEA98608AE163A /* Assets.xcassets */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CBCC891B3F0BCD4EC43EC592 /* Yakistir */ = {
+			isa = PBXGroup;
+			children = (
+				4B3173F292E40DAEB22C1D36 /* Info.plist */,
+				F1B7BAC743DFB53F09637698 /* App */,
+				3707D4F933A62CB2CD187C99 /* Config */,
+				92358EFBF26F76E338B8D5A1 /* Models */,
+				C5E39D87FE93631CD7022763 /* Resources */,
+				58A3A689AA2D29C11FACE391 /* Storage */,
+				7BFFAB0043BE43910A932DE0 /* Views */,
+			);
+			path = Yakistir;
+			sourceTree = "<group>";
+		};
+		F1B7BAC743DFB53F09637698 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				84196DE0F940D9DEF9C596FC /* AppConfig.swift */,
+				A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C54C440CB8399F15C991CCFC /* Yakistir */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A7A2AD476D546718E3F4B824 /* Build configuration list for PBXNativeTarget "Yakistir" */;
+			buildPhases = (
+				CD6556E5E9369E0A71E9E746 /* Sources */,
+				8B3B8F368B606CF3A1E0B292 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Yakistir;
+			packageProductDependencies = (
+			);
+			productName = Yakistir;
+			productReference = 044AF03B64DEBAB536CB80EA /* Yakistir.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		49E8083C8FFEC88C26CB5561 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C54C440CB8399F15C991CCFC = {
+						DevelopmentTeam = C4GW8UHZP4;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 3EC33C4B8D62A701BD6F4EAB /* Build configuration list for PBXProject "Yakistir" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = A199F79A7555E147E87D36CF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 54067748C2B3A15985B69784 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C54C440CB8399F15C991CCFC /* Yakistir */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		8B3B8F368B606CF3A1E0B292 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				629F1BBB4384FE27B1799E1E /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CD6556E5E9369E0A71E9E746 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3349E195FF1EB14D10A9E4F6 /* AppConfig.swift in Sources */,
+				7E6344B28FCFCB66B01CC34A /* Enums.swift in Sources */,
+				EC8300FD928AC717859FD70F /* Garment.swift in Sources */,
+				7793CA852B66D24401D58C5E /* ImageStore.swift in Sources */,
+				44A609A5E276ADA64CBA4542 /* PlaceholderTabs.swift in Sources */,
+				E32A302B21A3EDBBF364E421 /* Profile.swift in Sources */,
+				45C82489BA2FE5F4DDBAC826 /* RootTabView.swift in Sources */,
+				5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */,
+				BEDD66C0C8226A54C513EC9B /* YakistirApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		3FDA0162A1A905A47B78A749 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 11AE06C649080865AB5B8480 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Yakistir/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atakansenoglu.yakistir;
+				PRODUCT_NAME = Yakistir;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		6C5D5870D3E55141C724F909 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = C4GW8UHZP4;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		78C10E02477A98C6EC97DAC0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = C4GW8UHZP4;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		822850A034B305D0F1714178 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 11AE06C649080865AB5B8480 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CURRENT_PROJECT_VERSION = 1;
+				INFOPLIST_FILE = Yakistir/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.atakansenoglu.yakistir;
+				PRODUCT_NAME = Yakistir;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		3EC33C4B8D62A701BD6F4EAB /* Build configuration list for PBXProject "Yakistir" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				78C10E02477A98C6EC97DAC0 /* Debug */,
+				6C5D5870D3E55141C724F909 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A7A2AD476D546718E3F4B824 /* Build configuration list for PBXNativeTarget "Yakistir" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3FDA0162A1A905A47B78A749 /* Debug */,
+				822850A034B305D0F1714178 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 49E8083C8FFEC88C26CB5561 /* Project object */;
+}

@@ -1,0 +1,57 @@
+name: Yakistir
+options:
+  bundleIdPrefix: com.atakansenoglu
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    DEVELOPMENT_TEAM: C4GW8UHZP4
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+targets:
+  Yakistir:
+    type: application
+    platform: iOS
+    sources:
+      - path: Yakistir
+        excludes:
+          - "Config/*.xcconfig"
+    configFiles:
+      Debug: Yakistir/Config/Config.xcconfig
+      Release: Yakistir/Config/Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.atakansenoglu.yakistir
+        PRODUCT_NAME: Yakistir
+        TARGETED_DEVICE_FAMILY: "1"
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Yakistir/Info.plist
+      properties:
+        CFBundleDisplayName: "Yakıştır"
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "Kıyafet ve profil fotoğrafı çekmek için kamerana erişim gerekiyor."
+        NSPhotoLibraryUsageDescription: "Kıyafet ve profil fotoğrafı seçmek için fotoğraflarına erişim gerekiyor."
+        NSPhotoLibraryAddUsageDescription: "Deneme sonuçlarını fotoğraflarına kaydetmek için izin gerekiyor."
+        YakistirAPIBaseURL: "$(API_BASE_URL)"
+        YakistirAppKey: "$(APP_KEY)"
+schemes:
+  Yakistir:
+    build:
+      targets:
+        Yakistir: all
+    run:
+      config: Debug
+    archive:
+      config: Release

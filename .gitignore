@@ -6,3 +6,4 @@ xcuserdata/
 *.xcuserstate
 DerivedData/
 build/
+ios/Yakistir/Config/Secrets.xcconfig

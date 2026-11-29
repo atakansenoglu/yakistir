@@ -1,0 +1,6 @@
+// Committed defaults. Real values go in Secrets.xcconfig (gitignored).
+// "//" starts a comment in xcconfig, so the URL uses the $() trick.
+API_BASE_URL = https:/$()/yakistir.vercel.app
+APP_KEY =
+
+#include? "Secrets.xcconfig"

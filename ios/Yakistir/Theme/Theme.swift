@@ -23,17 +23,20 @@ enum AppTheme: String, CaseIterable, Identifiable {
     var theme: Theme {
         switch self {
         case .pink:
-            Theme(background: Color(light: 0xFFF7F9, dark: 0x1C1A1B),
-                  surface: Color(light: 0xFDEDF2, dark: 0x2A2628),
+            // Visible pastel pink in light mode; a deep, muted rose in dark mode.
+            // Cards (surface) sit a step lighter than the background.
+            Theme(background: Color(light: 0xFCE9F0, dark: 0x2B1E24),
+                  surface: Color(light: 0xFFF5F8, dark: 0x3A2930),
                   accent: Color(light: 0xE58FAA, dark: 0xC9718E),
                   text: Color(light: 0x3A2E33, dark: 0xF3ECEF),
-                  onAccent: Color(light: 0x3A2E33, dark: 0x1C1A1B))
+                  onAccent: Color(light: 0x3A2E33, dark: 0x1E1418))
         case .blue:
-            Theme(background: Color(light: 0xF5F9FD, dark: 0x1A1B1D),
-                  surface: Color(light: 0xE8F1FA, dark: 0x26292D),
+            // Same idea in blue: tinted background, lighter cards.
+            Theme(background: Color(light: 0xE8F1FA, dark: 0x1C2530),
+                  surface: Color(light: 0xF5F9FD, dark: 0x27323F),
                   accent: Color(light: 0x6FA3D6, dark: 0x5587BB),
                   text: Color(light: 0x2B333B, dark: 0xECF1F6),
-                  onAccent: Color(light: 0x2B333B, dark: 0x1A1B1D))
+                  onAccent: Color(light: 0x2B333B, dark: 0x111820))
         }
     }
 }

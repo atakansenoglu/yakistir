@@ -14,7 +14,10 @@ struct YakistirApp: App {
             HomeView(path: $path)
                 .overlay {
                     if !didOnboard {
-                        OnboardingView { withAnimation { didOnboard = true } }
+                        OnboardingView {
+                            withAnimation { didOnboard = true }
+                            path = [.profile]   // first step: the profile photo
+                        }
                     }
                 }
                 .overlay {

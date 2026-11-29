@@ -196,3 +196,114 @@ export async function generateTryOn(opts: GenerateOptions): Promise<TryOnResult>
   }
   return { ...image, usage: readUsage(body) };
 }
+
+// ---------- Text / JSON calls (wardrobe tagging and outfit suggestions) ----------
+
+export interface JsonCallOptions {
+  apiKey: string;
+  model: string;
+  system: string;
+  text: string;
+  images?: ImageInput[];
+  schema: Record<string, unknown>;
+  thinkingLevel?: ThinkingLevel;
+  apiRevision?: string;
+  signal?: AbortSignal;
+  fetchImpl?: typeof fetch;
+}
+
+export interface TokenUsage {
+  inputTokens: number;
+  outputTokens: number;
+  thoughtTokens: number;
+  totalTokens: number;
+}
+
+export function readTokenUsage(body: any): TokenUsage | undefined {
+  const u = body?.usage;
+  if (!u || typeof u !== "object") return undefined;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  return {
+    inputTokens: n(u.total_input_tokens),
+    outputTokens: n(u.total_output_tokens),
+    thoughtTokens: n(u.total_thought_tokens),
+    totalTokens: n(u.total_tokens),
+  };
+}
+
+// Finds the model's text answer: `output_text` if present, otherwise the last
+// text item anywhere in the body (steps[].content[], outputs[], …). Thought items are skipped.
+export function extractText(body: any): string | null {
+  if (typeof body?.output_text === "string" && body.output_text.trim()) return body.output_text;
+  let last: string | null = null;
+  const walk = (v: any, depth: number) => {
+    if (!v || typeof v !== "object" || depth > 8) return;
+    if (Array.isArray(v)) {
+      for (const x of v) walk(x, depth + 1);
+      return;
+    }
+    if (v.type === "thought" || v.thought === true) return;
+    if (typeof v.text === "string" && (v.type === undefined || v.type === "text") && v.text.trim()) last = v.text;
+    for (const [k, x] of Object.entries(v)) if (k !== "input" && typeof x === "object") walk(x, depth + 1);
+  };
+  walk(body, 0);
+  return last;
+}
+
+export function parseJsonText(text: string): unknown {
+  const t = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/```$/, "").trim();
+  return JSON.parse(t);
+}
+
+export async function generateJson<T = unknown>(opts: JsonCallOptions): Promise<{ data: T; usage?: TokenUsage }> {
+  const doFetch = opts.fetchImpl ?? fetch;
+  const input: unknown[] = [{ type: "text", text: opts.text }];
+  for (const img of opts.images ?? []) input.push({ type: "image", mime_type: img.mimeType, data: toBase64(img.data) });
+  const payload = {
+    model: opts.model,
+    system_instruction: opts.system,
+    input,
+    response_format: { type: "text", mime_type: "application/json", schema: opts.schema },
+    store: false,
+    ...(opts.thinkingLevel ? { generation_config: { thinking_level: opts.thinkingLevel } } : {}),
+  };
+  let res: Response;
+  try {
+    res = await doFetch(ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": opts.apiKey,
+        ...(opts.apiRevision ? { "Api-Revision": opts.apiRevision } : {}),
+      },
+      body: JSON.stringify(payload),
+      signal: opts.signal,
+    });
+  } catch (err) {
+    if ((err as Error).name === "TimeoutError" || (err as Error).name === "AbortError") {
+      throw new ProviderError("Model did not answer in time", "timeout");
+    }
+    throw new ProviderError("Could not reach the model", "upstream");
+  }
+  const raw = await res.text();
+  let body: any = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // keep null
+  }
+  if (!res.ok) {
+    const msg = body?.error?.message ?? `HTTP ${res.status}`;
+    if (res.status === 429 || /rate limit|quota/i.test(msg)) throw new ProviderError(msg, "quota", res.status);
+    throw new ProviderError(msg, /safety|blocked|policy/i.test(msg) ? "blocked" : "upstream", res.status);
+  }
+  const text = extractText(body);
+  if (!text) {
+    throw new ProviderError(`The model returned no text | response: ${JSON.stringify(describeShape(body)).slice(0, 1500)}`, "no_image");
+  }
+  try {
+    return { data: parseJsonText(text) as T, usage: readTokenUsage(body) };
+  } catch {
+    throw new ProviderError(`The model returned invalid JSON: ${text.slice(0, 300)}`, "upstream");
+  }
+}

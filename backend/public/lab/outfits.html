@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kombin Laboratuvarı</title>
+<style>
+  :root { --bg:#fafaf9; --card:#fff; --ink:#1c1917; --quiet:#78716c; --line:#e7e5e4; --accent:#2563eb; --good:#15803d; --bad:#b91c1c; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#1c1917; --card:#292524; --ink:#f5f5f4; --quiet:#a8a29e; --line:#44403c; --accent:#60a5fa; --good:#4ade80; --bad:#f87171; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 -apple-system, system-ui, sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1150px; margin:0 auto; padding:16px; }
+  h1 { font-size:20px; margin:8px 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
+  p.note { color:var(--quiet); margin:0 0 12px; font-size:13px; }
+  .grid { display:grid; grid-template-columns: 360px 1fr; gap:16px; align-items:start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; margin-bottom:12px; }
+  label { display:block; font-size:13px; color:var(--quiet); margin:10px 0 4px; }
+  input, select, textarea, button { font:inherit; color:inherit; }
+  input[type=text], input[type=number], select, textarea { width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; background:var(--bg); }
+  .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap:8px; }
+  button { padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:var(--card); cursor:pointer; }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  .status { font-size:13px; color:var(--quiet); margin-top:8px; min-height:18px; white-space:pre-wrap; }
+  details summary { cursor:pointer; color:var(--quiet); font-size:13px; }
+  .wardrobe { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; max-height:260px; overflow:auto; }
+  .chip { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:999px; padding:3px 9px 3px 4px; font-size:12px; background:var(--bg); }
+  .sw { width:16px; height:16px; border-radius:50%; border:1px solid rgba(0,0,0,.15); flex:none; }
+  .scenario { border-top:1px solid var(--line); padding-top:12px; margin-top:12px; }
+  .scenario h3 { font-size:14px; margin:0 0 2px; } .scenario .meta { font-size:12px; color:var(--quiet); margin-bottom:8px; }
+  .outfits { display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap:10px; }
+  .outfit { border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--card); }
+  .piece { display:flex; gap:8px; align-items:center; margin-bottom:6px; font-size:13px; }
+  .piece img { width:44px; height:44px; object-fit:contain; border-radius:6px; background:var(--bg); flex:none; }
+  .piece .block { width:44px; height:44px; border-radius:6px; flex:none; border:1px solid rgba(0,0,0,.12); }
+  .reason { font-size:13px; margin:8px 0; }
+  .scores { font-size:11.5px; color:var(--quiet); }
+  .vote { display:flex; gap:6px; margin-top:8px; } .vote button { flex:1; padding:5px; font-size:13px; }
+  .vote button.on.yes { border-color:var(--good); color:var(--good); font-weight:600; }
+  .vote button.on.no { border-color:var(--bad); color:var(--bad); font-weight:600; }
+  .err { color:var(--bad); font-size:13px; }
+  .score b { font-size:18px; } .score { display:flex; gap:16px; flex-wrap:wrap; font-size:14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kombin Laboratuvarı</h1>
+  <p class="note">Yalnız geliştirme içindir. Modele fotoğraf gitmez; sadece parça etiketleri, hava ve stil kartı gider. Kendi eklediğin parçalar ve puanların yalnız bu tarayıcıda saklanır.</p>
+  <div class="grid">
+    <section>
+      <div class="card">
+        <h2>Ayarlar</h2>
+        <label for="key">Uygulama anahtarı</label>
+        <input id="key" type="text" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="font-family:ui-monospace,monospace">
+        <div class="row">
+          <div><label for="mode">Yöntem</label><select id="mode"><option value="critic">Üret + eleştir (2 çağrı)</option><option value="single">Tek çağrı</option></select></div>
+          <div><label for="thinking">Düşünme</label><select id="thinking"><option value="">Varsayılan</option><option>minimal</option><option>low</option><option>medium</option><option>high</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="model">Model</label><input id="model" type="text" placeholder="sunucu varsayılanı"></div>
+          <div><label for="criticModel">Eleştiri modeli</label><input id="criticModel" type="text" placeholder="aynı model"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gardırop</h2>
+        <label for="source">Kaynak</label>
+        <select id="source"><option value="sample">Örnek gardırop (60 parça, sadece etiket)</option><option value="mine">Benim parçalarım (bu tarayıcıda)</option><option value="both">İkisi birlikte</option></select>
+        <label for="upload">Parça fotoğrafı ekle (etiketlenir, fotoğraf saklanmaz)</label>
+        <input id="upload" type="file" accept="image/*" multiple>
+        <div class="status" id="tagStatus"></div>
+        <details><summary>Parçaları göster (<span id="count">0</span>)</summary><div class="wardrobe" id="wardrobe"></div></details>
+        <div class="btns"><button id="clearMine" type="button">Benim parçalarımı sil</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Stil kartı</h2>
+        <label for="liked">Sevdiği renkler (virgülle)</label><input id="liked" type="text" placeholder="navy, camel, cream">
+        <label for="disliked">Sevmediği renkler</label><input id="disliked" type="text" placeholder="orange, neon green">
+        <label for="styles">Tarzı (en fazla 3)</label><input id="styles" type="text" placeholder="minimal, classic">
+        <label for="avoid">Kaçındığı kesimler</label><input id="avoid" type="text" placeholder="cropped, skinny trousers">
+        <label for="undertone">Ten alt tonu</label><select id="undertone"><option value="">—</option><option value="warm">Sıcak</option><option value="cool">Soğuk</option><option value="neutral">Nötr</option></select>
+      </div>
+    </section>
+
+    <section>
+      <div class="card">
+        <h2>Senaryo</h2>
+        <div class="row">
+          <div style="grid-column: span 2"><label for="scenario">Hazır senaryo</label><select id="scenario"></select></div>
+          <div><label for="occasion">Ortam</label><select id="occasion"><option value="office">Ofis</option><option value="casual">Günlük</option><option value="dinner">Akşam yemeği</option><option value="special">Özel gün</option></select></div>
+          <div><label for="mood">Ruh hali</label><select id="mood"><option value="">—</option><option value="relaxed">Rahat</option><option value="chic">Şık</option><option value="bold">Cesur</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="mC">Sabah °C</label><input id="mC" type="number"></div>
+          <div><label for="nC">Öğle °C</label><input id="nC" type="number"></div>
+          <div><label for="eC">Akşam °C</label><input id="eC" type="number"></div>
+          <div><label for="rain">Yağmur %</label><input id="rain" type="number" min="0" max="100"></div>
+          <div><label for="wind">Rüzgâr km/s</label><input id="wind" type="number"></div>
+        </div>
+        <label for="note">Not (isteğe bağlı)</label><input id="note" type="text" maxlength="120">
+        <div class="btns">
+          <button id="live" type="button">Bugünün havası (İstanbul)</button>
+          <button id="run" class="primary" type="button">Kombin öner</button>
+          <button id="runAll" type="button">15 senaryonun hepsini çalıştır</button>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+      <div class="card">
+        <h2>Kalite kapısı</h2>
+        <div class="score">
+          <span>Geçen senaryo: <b id="sPass">0</b> / <b id="sRated">0</b></span>
+          <span>"Giyerdim": <b id="sYes">0</b> / <b id="sVotes">0</b> kombin</span>
+          <span>Ort. süre: <b id="sMs">–</b></span>
+          <span>Ort. token: <b id="sTok">–</b></span>
+        </div>
+        <p class="note" style="margin:8px 0 0">Bir senaryo, 3 kombinden en az 2'sine "Giyerdim" dendiyse geçer. Hedef: 15 senaryonun en az 12'si.</p>
+        <div class="btns"><button id="clearVotes" type="button">Puanları sıfırla</button></div>
+      </div>
+      <div id="results"></div>
+    </section>
+  </div>
+</main>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+
+  // ---------- Turkish labels and swatches ----------
+  const TYPE_TR = { coat:"kaban", jacket:"ceket", blazer:"blazer", cardigan:"hırka", sweater:"kazak", sweatshirt:"sweatshirt", shirt:"gömlek", blouse:"bluz", tshirt:"tişört", top:"üst", trousers:"pantolon", jeans:"kot pantolon", skirt:"etek", shorts:"şort", dress:"elbise", jumpsuit:"tulum" };
+  const COLOR = { black:["siyah","#1c1c1c"], white:["beyaz","#fafafa"], cream:["krem","#f3ead8"], ivory:["fildişi","#f6f1e3"], beige:["bej","#d9c7a7"], camel:["deve tüyü","#c19a6b"], brown:["kahverengi","#6b4a2b"], chocolate:["çikolata","#4a2f1d"], grey:["gri","#8e8e8e"], gray:["gri","#8e8e8e"], charcoal:["antrasit","#3d3d3d"], navy:["lacivert","#1f2a44"], blue:["mavi","#2f5fb3"], "light blue":["açık mavi","#a9c6e8"], denim:["denim","#4a6a92"], green:["yeşil","#2e7d4f"], olive:["haki","#6b6b3a"], khaki:["haki","#a39a6a"], "sage":["adaçayı","#a3b18a"], red:["kırmızı","#b3262e"], burgundy:["bordo","#6d1f2c"], pink:["pembe","#e6a3b5"], "dusty pink":["gül kurusu","#c9959b"], purple:["mor","#6b4a8f"], lilac:["lila","#c3a9d9"], yellow:["sarı","#e8c547"], mustard:["hardal","#c99a2e"], orange:["turuncu","#e07a2e"], rust:["kiremit","#a54d2a"], terracotta:["kiremit","#c0643f"], gold:["altın","#c8a24a"], silver:["gümüş","#c0c0c0"], unknown:["?","#bbb"] };
+  const colorTr = (c) => (COLOR[c] ? COLOR[c][0] : c);
+  const colorHex = (c) => (COLOR[c] ? COLOR[c][1] : "#bbb");
+  const describe = (i) => `${i.colors.map(colorTr).join("-")} ${i.pattern !== "solid" ? i.pattern + " " : ""}${TYPE_TR[i.type] || i.type}`;
+
+  // ---------- Sample wardrobe (text only) ----------
+  // [id, type, colors, undertone, pattern, scale, fabric, fit, length, formality, warmth, waterproof, statement, styles, seasons]
+  const S = [
+    ["s01","coat","camel","warm","solid","none","wool","regular","long",4,5,0,0,"classic,office","autumn,winter"],
+    ["s02","coat","black","neutral","solid","none","wool","regular","long",4,5,0,0,"classic,minimal","winter"],
+    ["s03","jacket","beige","warm","solid","none","cotton","regular","long",3,3,1,0,"classic,casual","spring,autumn"],
+    ["s04","jacket","black","neutral","solid","none","leather","slim","regular",3,3,0,1,"casual,evening","spring,autumn"],
+    ["s05","jacket","denim","cool","solid","none","denim","regular","regular",2,2,0,0,"casual","spring,autumn"],
+    ["s06","jacket","olive","warm","solid","none","synthetic","oversize","regular",2,4,1,0,"casual,sporty","autumn,winter"],
+    ["s07","blazer","navy","cool","solid","none","wool","regular","regular",4,3,0,0,"office,classic","spring,autumn,winter"],
+    ["s08","blazer","grey,white","cool","checked","small","wool","oversize","regular",4,3,0,1,"office","autumn,winter"],
+    ["s09","blazer","black","neutral","solid","none","synthetic","slim","regular",5,2,0,0,"office,evening","spring,autumn"],
+    ["s10","cardigan","cream","warm","solid","none","knit","regular","regular",3,3,0,0,"casual,minimal","spring,autumn"],
+    ["s11","cardigan","grey","neutral","solid","none","knit","oversize","long",2,3,0,0,"casual","autumn,winter"],
+    ["s12","sweater","navy","cool","solid","none","wool","regular","regular",3,4,0,0,"casual,office","autumn,winter"],
+    ["s13","sweater","cream","warm","solid","none","knit","oversize","regular",2,4,0,0,"casual,minimal","autumn,winter"],
+    ["s14","sweater","burgundy","warm","solid","none","wool","regular","regular",3,4,0,0,"casual,office","autumn,winter"],
+    ["s15","sweater","camel","warm","solid","none","wool","slim","regular",3,3,0,0,"office,classic","autumn,winter"],
+    ["s16","sweater","black","neutral","solid","none","knit","slim","regular",3,3,0,0,"minimal,office","autumn,winter"],
+    ["s17","sweater","grey","neutral","solid","none","knit","regular","cropped",2,3,0,0,"casual","autumn"],
+    ["s18","sweater","sage","cool","solid","none","knit","regular","regular",2,3,0,0,"casual","spring,autumn"],
+    ["s19","sweatshirt","grey","neutral","solid","none","cotton","oversize","regular",1,3,0,0,"sporty,casual","autumn,winter"],
+    ["s20","sweatshirt","navy,white","cool","graphic","large","cotton","regular","regular",1,3,0,0,"sporty","spring,autumn"],
+    ["s21","shirt","white","neutral","solid","none","cotton","regular","regular",4,2,0,0,"office,classic","spring,summer,autumn"],
+    ["s22","shirt","light blue","cool","solid","none","cotton","oversize","regular",3,2,0,0,"office,casual","spring,summer,autumn"],
+    ["s23","shirt","navy,white","cool","striped","small","cotton","regular","regular",3,2,0,0,"casual,office","spring,summer"],
+    ["s24","shirt","beige","warm","solid","none","linen","oversize","regular",2,1,0,0,"casual,boho","summer"],
+    ["s25","blouse","cream","warm","solid","none","satin","regular","regular",4,2,0,0,"office,evening","spring,autumn,winter"],
+    ["s26","blouse","black","neutral","solid","none","satin","regular","regular",4,2,0,0,"evening,office","autumn,winter"],
+    ["s27","blouse","red,cream","warm","floral","large","synthetic","regular","regular",3,1,0,1,"boho,casual","spring,summer"],
+    ["s28","blouse","dusty pink","cool","solid","none","synthetic","regular","regular",3,2,0,0,"office,casual","spring,summer"],
+    ["s29","tshirt","white","neutral","solid","none","cotton","regular","regular",2,1,0,0,"casual,minimal","spring,summer,autumn"],
+    ["s30","tshirt","black","neutral","solid","none","cotton","regular","regular",2,1,0,0,"casual,minimal","spring,summer,autumn"],
+    ["s31","tshirt","grey","neutral","solid","none","cotton","oversize","regular",1,1,0,0,"casual,sporty","summer"],
+    ["s32","top","black","neutral","solid","none","knit","slim","cropped",3,1,0,0,"evening,casual","summer"],
+    ["s33","top","white","neutral","solid","none","linen","regular","cropped",2,1,0,0,"casual,boho","summer"],
+    ["s34","top","gold","warm","solid","none","satin","slim","regular",5,1,0,1,"evening","summer,autumn"],
+    ["s35","trousers","black","neutral","solid","none","wool","regular","long",4,3,0,0,"office,classic","autumn,winter,spring"],
+    ["s36","trousers","beige","warm","solid","none","cotton","regular","long",3,2,0,0,"office,casual","spring,autumn"],
+    ["s37","trousers","grey","cool","solid","none","wool","regular","long",4,3,0,0,"office","autumn,winter"],
+    ["s38","trousers","cream","warm","solid","none","wool","oversize","long",4,3,0,0,"office,minimal","autumn,winter"],
+    ["s39","trousers","navy","cool","solid","none","cotton","slim","regular",3,2,0,0,"office,casual","spring,autumn"],
+    ["s40","trousers","white","neutral","solid","none","linen","oversize","long",3,1,0,0,"casual,boho","summer"],
+    ["s41","jeans","denim","cool","solid","none","denim","slim","long",2,2,0,0,"casual","spring,autumn,winter"],
+    ["s42","jeans","light blue","cool","solid","none","denim","oversize","long",2,2,0,0,"casual","spring,summer,autumn"],
+    ["s43","jeans","black","neutral","solid","none","denim","slim","long",2,2,0,0,"casual,evening","autumn,winter"],
+    ["s44","skirt","black","neutral","solid","none","wool","slim","midi",4,2,0,0,"office,classic","autumn,winter"],
+    ["s45","skirt","camel","warm","solid","none","suede","regular","mini",3,2,0,0,"casual,boho","autumn"],
+    ["s46","skirt","cream","warm","solid","none","satin","regular","midi",4,1,0,0,"evening,office","spring,summer,autumn"],
+    ["s47","skirt","olive","warm","solid","none","cotton","regular","midi",2,1,0,0,"casual,boho","spring,summer"],
+    ["s48","skirt","navy,white","cool","dotted","small","synthetic","regular","midi",3,1,0,1,"casual,classic","spring,summer"],
+    ["s49","shorts","denim","cool","solid","none","denim","regular","regular",1,1,0,0,"casual","summer"],
+    ["s50","shorts","beige","warm","solid","none","linen","regular","regular",2,1,0,0,"casual","summer"],
+    ["s51","dress","black","neutral","solid","none","synthetic","slim","midi",5,2,0,0,"evening,classic","spring,autumn,winter"],
+    ["s52","dress","navy","cool","solid","none","knit","slim","midi",3,3,0,0,"office,casual","autumn,winter"],
+    ["s53","dress","red","warm","solid","none","satin","slim","maxi",5,1,0,1,"evening","spring,summer"],
+    ["s54","dress","white,green","cool","floral","small","cotton","regular","midi",2,1,0,0,"casual,boho","summer"],
+    ["s55","dress","beige","warm","solid","none","linen","regular","midi",3,1,0,0,"casual,minimal","summer"],
+    ["s56","dress","burgundy","warm","solid","none","knit","regular","midi",3,3,0,0,"casual,office","autumn,winter"],
+    ["s57","dress","lilac","cool","solid","none","satin","regular","midi",5,1,0,1,"evening","spring,summer"],
+    ["s58","jumpsuit","black","neutral","solid","none","synthetic","regular","long",4,2,0,0,"evening,office","spring,autumn"],
+    ["s59","jumpsuit","olive","warm","solid","none","cotton","regular","long",2,2,0,0,"casual","spring,summer"],
+    ["s60","cardigan","black","neutral","solid","none","knit","slim","cropped",3,2,0,0,"evening,minimal","spring,autumn"],
+  ];
+  const SAMPLE = S.map(([id,type,colors,undertone,pattern,patternScale,fabric,fit,length,formality,warmth,wp,st,styles,seasons]) => ({ id, type, colors:colors.split(","), undertone, pattern, patternScale, fabric, fit, length, formality, warmth, waterproof:!!wp, statement:!!st, styles:styles.split(","), seasons:seasons.split(",") }));
+
+  // ---------- Scenarios ----------
+  const SCEN = [
+    ["6°C yağmurlu ofis günü", "office","",6,9,7,80,20],
+    ["28°C güneşli hafta sonu", "casual","relaxed",22,28,25,0,8],
+    ["14°C rüzgârlı akşam yemeği", "dinner","chic",14,16,12,10,30],
+    ["2°C karlı, rahat bir gün", "casual","relaxed",-1,2,0,60,15],
+    ["18°C bahar, düğün", "special","chic",14,18,15,10,10],
+    ["Sabah 8°C, akşam 20°C ofis", "office","",8,20,17,0,10],
+    ["11°C bulutlu ofis, toplantı var", "office","chic",9,11,10,20,12],
+    ["24°C ılık ofis günü", "office","",19,24,21,0,8],
+    ["32°C sıcak, dışarıda gezmek", "casual","relaxed",26,32,28,0,6],
+    ["9°C kuru, cesur bir akşam", "dinner","bold",9,11,7,0,10],
+    ["16°C sağanak ihtimali, günlük", "casual","",13,16,14,70,18],
+    ["4°C soğuk ofis günü", "office","chic",2,5,3,10,15],
+    ["21°C bahar akşamı, doğum günü", "special","bold",17,21,16,0,10],
+    ["13°C güneşli pazar kahvaltısı", "casual","chic",10,14,11,0,5],
+    ["26°C nemli, akşam yemeği", "dinner","",22,26,23,20,6],
+  ];
+  SCEN.forEach((s, i) => $("scenario").insertAdjacentHTML("beforeend", `<option value="${i}">${i + 1}. ${s[0]}</option>`));
+  $("scenario").insertAdjacentHTML("beforeend", `<option value="custom">Kendi senaryom</option>`);
+  const applyScenario = (i) => { const s = SCEN[i]; if (!s) return; [$("occasion").value, $("mood").value, $("mC").value, $("nC").value, $("eC").value, $("rain").value, $("wind").value] = [s[1], s[2], s[3], s[4], s[5], s[6], s[7]]; $("note").value = ""; };
+  $("scenario").addEventListener("change", () => applyScenario($("scenario").value));
+  applyScenario(0);
+
+  // ---------- Persisted settings ----------
+  const persist = ["key","mode","thinking","model","criticModel","source","liked","disliked","styles","avoid","undertone"];
+  const saved = store.get("outfitLab", {});
+  try { if (!saved.key) saved.key = localStorage.getItem("labKey") || ""; } catch {}
+  persist.forEach((id) => { if (saved[id] !== undefined) $(id).value = saved[id]; $(id).addEventListener("change", save); $(id).addEventListener("input", save); });
+  function save() { const o = {}; persist.forEach((id) => (o[id] = $(id).value)); store.set("outfitLab", o); }
+
+  // ---------- Wardrobe ----------
+  let mine = store.get("outfitLabMine", []);
+  const wardrobe = () => ($("source").value === "sample" ? SAMPLE : $("source").value === "mine" ? mine : [...SAMPLE, ...mine]);
+  const byId = () => new Map(wardrobe().map((i) => [i.id, i]));
+  function renderWardrobe() {
+    const w = wardrobe();
+    $("count").textContent = w.length;
+    $("wardrobe").innerHTML = w.map((i) => `<span class="chip" title="#${i.id} · resmiyet ${i.formality} · sıcaklık ${i.warmth} · ${i.fabric}">${i.thumb ? `<img src="${i.thumb}" style="width:18px;height:18px;border-radius:50%;object-fit:cover">` : `<span class="sw" style="background:${colorHex(i.colors[0])}"></span>`}${describe(i)}</span>`).join("");
+  }
+  $("source").addEventListener("change", renderWardrobe);
+  $("clearMine").addEventListener("click", () => { mine = []; store.set("outfitLabMine", mine); renderWardrobe(); });
+  renderWardrobe();
+
+  function downscale(file, max) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        c.toBlob((b) => resolve({ blob: b, dataUrl: c.toDataURL("image/jpeg", 0.7) }), "image/jpeg", 0.85);
+      };
+      img.onerror = reject;
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  $("upload").addEventListener("change", async () => {
+    const files = [...$("upload").files];
+    let done = 0, failed = 0;
+    for (const file of files) {
+      $("tagStatus").textContent = `Etiketleniyor ${done + failed + 1}/${files.length}…`;
+      try {
+        const big = await downscale(file, 768);
+        const thumb = (await downscale(file, 96)).dataUrl;
+        const fd = new FormData();
+        fd.append("image", big.blob, "item.jpg");
+        if ($("model").value.trim()) fd.append("model", $("model").value.trim());
+        const r = await fetch("/api/tag", { method: "POST", headers: { "x-app-key": $("key").value.trim() }, body: fd });
+        const j = await r.json();
+        if (!r.ok) throw new Error(j?.error?.message || r.status);
+        mine.push({ id: "m" + Date.now().toString(36) + done, ...j.tags, thumb });
+        store.set("outfitLabMine", mine);
+        done++;
+      } catch (e) { failed++; $("tagStatus").textContent = `Hata: ${e.message}`; }
+    }
+    $("tagStatus").textContent = `${done} parça eklendi${failed ? `, ${failed} hata` : ""}.`;
+    if ($("source").value === "sample") $("source").value = "both";
+    save(); renderWardrobe(); $("upload").value = "";
+  });
+
+  // ---------- Weather ----------
+  $("live").addEventListener("click", async () => {
+    $("status").textContent = "Hava alınıyor…";
+    try {
+      const u = "https://api.open-meteo.com/v1/forecast?latitude=41.01&longitude=28.97&hourly=temperature_2m,precipitation_probability,wind_speed_10m&forecast_days=1&timezone=Europe%2FIstanbul";
+      const j = await (await fetch(u)).json();
+      const h = j.hourly, at = (hr) => h.time.findIndex((t) => t.endsWith(`T${String(hr).padStart(2, "0")}:00`));
+      const [m, n, e] = [8, 13, 19].map(at);
+      $("mC").value = Math.round(h.temperature_2m[m]); $("nC").value = Math.round(h.temperature_2m[n]); $("eC").value = Math.round(h.temperature_2m[e]);
+      $("rain").value = Math.max(...h.precipitation_probability.slice(m, e + 1)); $("wind").value = Math.round(Math.max(...h.wind_speed_10m.slice(m, e + 1)));
+      $("scenario").value = "custom"; $("status").textContent = "Bugünün İstanbul havası yüklendi.";
+    } catch { $("status").textContent = "Hava alınamadı."; }
+  });
+
+  // ---------- Votes and score ----------
+  let votes = store.get("outfitLabVotes", {}); // key -> "yes" | "no"
+  const runs = []; // {ms, tokens}
+  function score() {
+    const scen = {};
+    for (const [k, v] of Object.entries(votes)) { const s = k.split("|")[0]; (scen[s] ||= { yes: 0, n: 0 }); scen[s].n++; if (v === "yes") scen[s].yes++; }
+    const vals = Object.values(scen), all = Object.values(votes);
+    $("sRated").textContent = vals.filter((s) => s.n >= 2).length;
+    $("sPass").textContent = vals.filter((s) => s.yes >= 2).length;
+    $("sVotes").textContent = all.length; $("sYes").textContent = all.filter((v) => v === "yes").length;
+    if (runs.length) {
+      $("sMs").textContent = (runs.reduce((a, r) => a + r.ms, 0) / runs.length / 1000).toFixed(1) + " sn";
+      const t = runs.filter((r) => r.tokens); $("sTok").textContent = t.length ? Math.round(t.reduce((a, r) => a + r.tokens, 0) / t.length) : "–";
+    }
+  }
+  $("clearVotes").addEventListener("click", () => { votes = {}; store.set("outfitLabVotes", votes); document.querySelectorAll(".vote button").forEach((b) => b.classList.remove("on")); score(); });
+  score();
+
+  // ---------- Run ----------
+  function request() {
+    const list = (id) => $(id).value.split(",").map((s) => s.trim()).filter(Boolean);
+    const body = {
+      items: wardrobe().map(({ thumb, ...i }) => i),
+      weather: { morningC: +$("mC").value, noonC: +$("nC").value, eveningC: +$("eC").value, rainProb: +$("rain").value || 0, windKmh: +$("wind").value || 0 },
+      occasion: $("occasion").value,
+      ...($("mood").value ? { mood: $("mood").value } : {}),
+      ...($("note").value.trim() ? { note: $("note").value.trim() } : {}),
+      styleCard: { likedColors: list("liked"), dislikedColors: list("disliked"), styles: list("styles"), avoid: list("avoid"), ...($("undertone").value ? { undertone: $("undertone").value } : {}) },
+      mode: $("mode").value,
+      ...($("thinking").value ? { thinkingLevel: $("thinking").value } : {}),
+      ...($("model").value.trim() ? { model: $("model").value.trim() } : {}),
+      ...($("criticModel").value.trim() ? { criticModel: $("criticModel").value.trim() } : {}),
+    };
+    return body;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  async function runOne(label) {
+    const body = request();
+    const sid = $("scenario").value === "custom" ? "custom-" + Date.now() : "s" + $("scenario").value;
+    const config = `${body.mode}/${body.model || "default"}/${body.thinkingLevel || "default"}`;
+    const box = document.createElement("div");
+    box.className = "card scenario";
+    box.innerHTML = `<h3>${esc(label)}</h3><div class="meta">${esc(config)} · sabah ${body.weather.morningC}° öğle ${body.weather.noonC}° akşam ${body.weather.eveningC}° · yağmur %${body.weather.rainProb} · çalışıyor…</div>`;
+    $("results").prepend(box);
+    const t0 = performance.now();
+    try {
+      const r = await fetch("/api/outfits", { method: "POST", headers: { "x-app-key": $("key").value.trim(), "content-type": "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json();
+      const ms = performance.now() - t0;
+      if (!r.ok) throw new Error(`${j?.error?.code || r.status}: ${j?.error?.message || ""}`);
+      runs.push({ ms, tokens: j.usage?.totalTokens });
+      const items = byId();
+      box.querySelector(".meta").textContent = `${config} · ${(ms / 1000).toFixed(1)} sn · ${j.kept} parça uygun (${j.dropped} elendi) · ${j.candidates} aday · ${j.usage?.totalTokens ?? "?"} token${j.warnings?.length ? ` · ${j.warnings.length} uyarı` : ""}`;
+      const grid = document.createElement("div");
+      grid.className = "outfits";
+      j.outfits.forEach((o, n) => {
+        const key = `${sid}|${config}|${n}`;
+        const pieces = o.itemIds.map((id) => items.get(id)).filter(Boolean).map((i) => `<div class="piece">${i.thumb ? `<img src="${i.thumb}" alt="">` : `<div class="block" style="background:linear-gradient(135deg, ${i.colors.map(colorHex).join(",")}${i.colors.length === 1 ? "," + colorHex(i.colors[0]) : ""})"></div>`}<div>${esc(describe(i))}<div class="scores">${i.fabric} · ${i.fit} · resmiyet ${i.formality} · sıcaklık ${i.warmth}</div></div></div>`).join("");
+        const sc = o.scores ? Object.entries(o.scores).map(([k, v]) => `${k} ${v}`).join(" · ") : "";
+        const el = document.createElement("div");
+        el.className = "outfit";
+        el.innerHTML = `${pieces}<div class="reason">${esc(o.reason)}</div><div class="scores">${esc(sc)}</div><div class="vote"><button class="yes" type="button">Giyerdim</button><button class="no" type="button">Giymezdim</button></div>`;
+        const [yes, no] = el.querySelectorAll(".vote button");
+        const paint = () => { yes.classList.toggle("on", votes[key] === "yes"); no.classList.toggle("on", votes[key] === "no"); };
+        yes.onclick = () => { votes[key] = "yes"; store.set("outfitLabVotes", votes); paint(); score(); };
+        no.onclick = () => { votes[key] = "no"; store.set("outfitLabVotes", votes); paint(); score(); };
+        paint();
+        grid.appendChild(el);
+      });
+      box.appendChild(grid);
+      score();
+    } catch (e) {
+      box.querySelector(".meta").textContent = `${config} · hata`;
+      box.insertAdjacentHTML("beforeend", `<div class="err">${esc(e.message)}</div>`);
+    }
+  }
+
+  $("run").addEventListener("click", async () => {
+    $("run").disabled = true;
+    const sel = $("scenario");
+    await runOne(sel.value === "custom" ? ($("note").value || "Kendi senaryom") : sel.options[sel.selectedIndex].text);
+    $("run").disabled = false;
+  });
+  $("runAll").addEventListener("click", async () => {
+    $("runAll").disabled = $("run").disabled = true;
+    for (let i = 0; i < SCEN.length; i++) {
+      $("scenario").value = i; applyScenario(i);
+      $("status").textContent = `Senaryo ${i + 1}/${SCEN.length}…`;
+      await runOne(`${i + 1}. ${SCEN[i][0]}`);
+    }
+    $("status").textContent = "Bitti. Şimdi kombinleri puanla.";
+    $("runAll").disabled = $("run").disabled = false;
+  });
+})();
+</script>
+</body>
+</html>

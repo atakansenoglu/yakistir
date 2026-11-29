@@ -12,6 +12,9 @@ Plan: https://claude.ai/artifact/1X1PiHeR3VtFdJDZcoHTxL
 - `GET /api/health` — sunucu ayarlı mı.
 - `GET /api/prompt` — varsayılan prompt şablonu (anahtar ister).
 - `/lab/` — geliştirici test sayfası ve kapı skoru.
+- `POST /api/tag` (v2) — multipart `image` (gardırop parçası, ~768 px), isteğe bağlı `note`. Yanıt: `{ tags: { type, zone, colors, undertone, pattern, patternScale, fabric, fit, length, formality 1-5, warmth 1-5, waterproof, statement, styles, seasons } }`. Şema: `lib/wardrobe.ts`.
+- `POST /api/outfits` (v2) — JSON: `items` (id + etiketler, fotoğraf yok), `weather` (`morningC`, `noonC`, `eveningC`, `rainProb`, `windKmh`), `occasion` (`office` | `casual` | `dinner` | `special`), isteğe bağlı `mood` (`relaxed` | `chic` | `bold`), `note`, `styleCard`, `liked`, `rejected`. Sunucu önce kural filtresini uygular, sonra stilist promptuyla 6 aday üretir, ikinci çağrı en iyi 3'ü seçer, kod yapıyı doğrular. Yanıt: `{ outfits: [{ itemIds, reason, scores }] }`. Prompt: `lib/outfit-prompt.ts` (`outfit-v1`).
+- `/lab/outfits.html` (v2) — kombin laboratuvarı: 60 parçalık örnek gardırop, 15 senaryo, "Giyerdim" puanlaması.
 
 Gizlilik: görseller ve ölçüler loglanmaz, saklanmaz. Loga yalnız süre, model, kategori ve hata kodu yazılır.
 
@@ -23,6 +26,7 @@ Gizlilik: görseller ve ölçüler loglanmaz, saklanmaz. Loga yalnız süre, mod
   `GEMINI_THINKING_LEVEL` (isteğe bağlı: minimal | low | medium | high; boşsa model varsayılanı),
   `USD_TRY_RATE` (isteğe bağlı sabit kur; boşsa open.er-api.com günlük kuru, 6 saat önbellek),
   `DAILY_LIMIT` (varsayılan 60, örnek başına ve bellekte; asıl tavan AI Studio harcama sınırı).
+- v2 (isteğe bağlı): `GEMINI_TEXT_MODEL` (varsayılan `gemini-3.8-flash`), `GEMINI_CRITIC_MODEL`, `GEMINI_TAG_MODEL`, `OUTFIT_DAILY_LIMIT` (100), `TAG_DAILY_LIMIT` (300).
 
 ### Yerel
 

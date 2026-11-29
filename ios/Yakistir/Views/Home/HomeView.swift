@@ -56,7 +56,14 @@ struct HomeView: View {
                 switch route {
                 case .profile: ProfileView()
                 case .history: HistoryView()
-                case .tryOn: TryOnView(onProfile: { path = [.profile] })
+                case .tryOn:
+                    TryFlowView(onProfile: { path = [.profile] }) { result in
+                        path.removeAll()
+                        Task {
+                            try? await Task.sleep(for: .milliseconds(450))
+                            shown = result
+                        }
+                    }
                 }
             }
             .fullScreenCover(item: $shown) { TryOnResultView(tryOn: $0) }

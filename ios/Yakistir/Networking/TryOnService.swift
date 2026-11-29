@@ -67,6 +67,17 @@ enum TryOnService {
         if let photo { deletePhotoIfUnused(photo, context: context) }
     }
 
+    /// Deletes a garment, its image and its results.
+    static func deleteGarment(_ garment: Garment, context: ModelContext) {
+        let results = garment.tryOns
+        for t in results { ImageStore.shared.delete(t.resultImagePath) }
+        let photos = Set(results.compactMap(\.profilePhotoPath))
+        ImageStore.shared.delete(garment.imagePath)
+        context.delete(garment)
+        try? context.save()
+        for photo in photos { deletePhotoIfUnused(photo, context: context) }
+    }
+
     /// Whether any saved result was made from this profile photo.
     static func isPhotoUsed(_ path: String, context: ModelContext) -> Bool {
         let p: String? = path

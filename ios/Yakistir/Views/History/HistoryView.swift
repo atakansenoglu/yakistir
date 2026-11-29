@@ -9,11 +9,10 @@ struct HistoryView: View {
     private let columns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
     var body: some View {
-        NavigationStack {
             Group {
                 if tryOns.isEmpty {
                     ContentUnavailableView("Henüz deneme yok", systemImage: "clock.arrow.circlepath",
-                                           description: Text("Dene sekmesinde yaptığın denemeler burada görünür."))
+                                           description: Text("Yaptığın denemeler burada görünür."))
                 } else {
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 12) {
@@ -35,7 +34,6 @@ struct HistoryView: View {
             }
             .navigationTitle("Geçmiş")
             .fullScreenCover(item: $shown) { TryOnResultView(tryOn: $0) }
-        }
     }
 }
 

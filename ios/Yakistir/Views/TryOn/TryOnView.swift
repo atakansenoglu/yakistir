@@ -2,7 +2,8 @@ import SwiftUI
 import SwiftData
 
 struct TryOnView: View {
-    @Binding var tab: AppTab
+    var onProfile: () -> Void
+    @State private var showAdd = false
 
     @Environment(\.modelContext) private var context
     @Query private var profiles: [Profile]
@@ -20,7 +21,6 @@ struct TryOnView: View {
     }
 
     var body: some View {
-        NavigationStack {
             Group {
                 if profile?.photoPath == nil {
                     ContentUnavailableView {
@@ -28,7 +28,7 @@ struct TryOnView: View {
                     } description: {
                         Text("Kıyafetleri üzerinde görebilmek için tam boy bir fotoğrafın gerekiyor.")
                     } actions: {
-                        Button("Profile git") { tab = .profile }.buttonStyle(.borderedProminent)
+                        Button("Profile git") { onProfile() }.buttonStyle(.borderedProminent)
                     }
                 } else if profile?.photoCheck == "failed" {
                     ContentUnavailableView {
@@ -36,22 +36,27 @@ struct TryOnView: View {
                     } description: {
                         Text(PersonCheck.warning)
                     } actions: {
-                        Button("Profile git") { tab = .profile }.buttonStyle(.borderedProminent)
+                        Button("Profile git") { onProfile() }.buttonStyle(.borderedProminent)
                     }
                 } else if garments.isEmpty {
                     ContentUnavailableView {
                         Label("Gardırobun boş", systemImage: "hanger")
                     } description: {
-                        Text("Denemek için önce gardıroba bir kıyafet ekle.")
+                        Text("Denemek için bir kıyafet fotoğrafı ekle.")
                     } actions: {
-                        Button("Gardıroba git") { tab = .wardrobe }.buttonStyle(.borderedProminent)
+                        Button("Kıyafet ekle") { showAdd = true }.buttonStyle(.borderedProminent)
                     }
                 } else if let profile, let selected {
                     content(profile: profile, garment: selected)
                 }
             }
             .navigationTitle("Dene")
-        }
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button { showAdd = true } label: { Label("Kıyafet ekle", systemImage: "plus") }
+                }
+            }
+            .sheet(isPresented: $showAdd) { AddGarmentSheet() }
         .task(id: profile?.photoPath) { await checkLegacyPhoto() }
         .overlay {
             if let startedAt { GeneratingOverlay(startedAt: startedAt) { cancel() } }

@@ -7,10 +7,11 @@ struct YakistirApp: App {
     @State private var lock = AppLock()
     @State private var overlay = OverlayWindow()
     @AppStorage(OnboardingView.doneKey) private var didOnboard = false
+    @State private var path: [HomeRoute] = []
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            HomeView(path: $path)
                 .overlay {
                     if !didOnboard {
                         OnboardingView { withAnimation { didOnboard = true } }

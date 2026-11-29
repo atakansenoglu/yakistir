@@ -7,13 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		091FFE70FA03C46A35302D7C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF17EB4E6247F61CFC1FD31B /* HomeView.swift */; };
 		1103963BD5A90300ED59CAA4 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 393AC8EFC05B371549AEE415 /* CameraPicker.swift */; };
 		182DFE4B256656D147C1DC75 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CB39EE440F4AB97CBF66A /* ProfileView.swift */; };
 		195A297F451517B5286AC510 /* TryOnService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECD464D11428FBC8990F915 /* TryOnService.swift */; };
 		1AB3661686B4DA873F523224 /* ImageAndCropTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8243A40D2EB2B14DA2896E46 /* ImageAndCropTests.swift */; };
 		3349E195FF1EB14D10A9E4F6 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84196DE0F940D9DEF9C596FC /* AppConfig.swift */; };
 		435DE39657262F211FBA9875 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F9B5E97DDFE756711F3F90 /* HistoryView.swift */; };
-		45C82489BA2FE5F4DDBAC826 /* RootTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEC7D72F1B38C58969F7964E /* RootTabView.swift */; };
 		45C942839145CBF2693FFA8C /* GeneratingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFCBDACAA447D3F5844F476 /* GeneratingOverlay.swift */; };
 		4D2B699EC748AA66D8CA4BF3 /* AddGarmentSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A0D3419F6F6EAA339BA2D56 /* AddGarmentSheet.swift */; };
 		5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85CBEBC3577D382F0E3FD472 /* TryOn.swift */; };
@@ -75,9 +75,9 @@
 		A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YakistirApp.swift; sourceTree = "<group>"; };
 		ABAADA372D7B4D73F2CD8D2D /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
 		B91805E46FA29FED1A3C6AB8 /* WardrobeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeView.swift; sourceTree = "<group>"; };
-		BEC7D72F1B38C58969F7964E /* RootTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootTabView.swift; sourceTree = "<group>"; };
 		D68996DA42A008158CE47DE5 /* Garment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Garment.swift; sourceTree = "<group>"; };
 		FECD464D11428FBC8990F915 /* TryOnService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnService.swift; sourceTree = "<group>"; };
+		FF17EB4E6247F61CFC1FD31B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -127,9 +127,9 @@
 		7BFFAB0043BE43910A932DE0 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				BEC7D72F1B38C58969F7964E /* RootTabView.swift */,
 				A20B3BAAC4568F49190EC440 /* Components */,
 				F0859B25A91A0EE1D8E9875A /* History */,
+				B08BB8C2362BB6315436C220 /* Home */,
 				43913785947B796BA765F610 /* Onboarding */,
 				8E4F2278762EC5889CF303F9 /* Profile */,
 				AEAF150128E5358C9184C979 /* TryOn */,
@@ -202,6 +202,14 @@
 				18E9D9AD16E5338CC83D14BD /* TryOnView.swift */,
 			);
 			path = TryOn;
+			sourceTree = "<group>";
+		};
+		B08BB8C2362BB6315436C220 /* Home */ = {
+			isa = PBXGroup;
+			children = (
+				FF17EB4E6247F61CFC1FD31B /* HomeView.swift */,
+			);
+			path = Home;
 			sourceTree = "<group>";
 		};
 		C5E39D87FE93631CD7022763 /* Resources */ = {
@@ -365,6 +373,7 @@
 				EC8300FD928AC717859FD70F /* Garment.swift in Sources */,
 				45C942839145CBF2693FFA8C /* GeneratingOverlay.swift in Sources */,
 				435DE39657262F211FBA9875 /* HistoryView.swift in Sources */,
+				091FFE70FA03C46A35302D7C /* HomeView.swift in Sources */,
 				9EBFBE155E574DCD4A1EB6C5 /* ImageProcessing.swift in Sources */,
 				7793CA852B66D24401D58C5E /* ImageStore.swift in Sources */,
 				E22331E62174BF43CDF05E4B /* NumberField.swift in Sources */,
@@ -372,7 +381,6 @@
 				7988F8E94E0676E61BA3D4E8 /* PersonCheck.swift in Sources */,
 				E32A302B21A3EDBBF364E421 /* Profile.swift in Sources */,
 				182DFE4B256656D147C1DC75 /* ProfileView.swift in Sources */,
-				45C82489BA2FE5F4DDBAC826 /* RootTabView.swift in Sources */,
 				B1A238D31D56D0B7A3CC8869 /* StoredImage.swift in Sources */,
 				5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */,
 				80695001615838D92A75A549 /* TryOnAPI.swift in Sources */,

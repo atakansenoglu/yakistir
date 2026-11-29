@@ -7,16 +7,14 @@ struct ProfileView: View {
     @Query private var profiles: [Profile]
 
     var body: some View {
-        NavigationStack {
-            Group {
-                if let profile = profiles.first {
-                    ProfileForm(profile: profile)
-                } else {
-                    ProgressView()
-                }
+        Group {
+            if let profile = profiles.first {
+                ProfileForm(profile: profile)
+            } else {
+                ProgressView()
             }
-            .navigationTitle("Profil")
         }
+        .navigationTitle("Profil")
         .onChange(of: profiles.isEmpty, initial: true) { _, isEmpty in
             if isEmpty { context.insert(Profile()) }
         }

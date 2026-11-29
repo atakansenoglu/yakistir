@@ -26,8 +26,20 @@ final class AppLock {
         LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
     }
 
-    func didEnterBackground() {
-        if Self.isEnabled && Self.canAuthenticate {
+    /// Returning within this many seconds does not ask again.
+    static let gracePeriod: TimeInterval = 5 * 60
+    private var backgroundedAt: Date?
+
+    func didEnterBackground(at date: Date = .now) {
+        // The privacy cover hides content meanwhile; the lock itself is decided on return.
+        if isLocked { shouldAutoPrompt = true } else { backgroundedAt = date }
+    }
+
+    /// Locks when the app was away longer than the grace period.
+    func didBecomeActive(at date: Date = .now) {
+        defer { backgroundedAt = nil }
+        guard let since = backgroundedAt, Self.isEnabled, Self.canAuthenticate else { return }
+        if date.timeIntervalSince(since) >= Self.gracePeriod {
             isLocked = true
             shouldAutoPrompt = true
         }

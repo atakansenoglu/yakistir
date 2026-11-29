@@ -31,7 +31,9 @@ struct YakistirApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     switch phase {
                     case .background: lock.didEnterBackground()
-                    case .active: Task { await lock.autoUnlock() }
+                    case .active:
+                        lock.didBecomeActive()
+                        Task { await lock.autoUnlock() }
                     default: break
                     }
                     updateOverlay()

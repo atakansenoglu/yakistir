@@ -26,7 +26,7 @@ Gizlilik: görseller ve ölçüler loglanmaz, saklanmaz. Loga yalnız süre, mod
   `GEMINI_THINKING_LEVEL` (isteğe bağlı: minimal | low | medium | high; boşsa model varsayılanı),
   `USD_TRY_RATE` (isteğe bağlı sabit kur; boşsa open.er-api.com günlük kuru, 6 saat önbellek),
   `DAILY_LIMIT` (varsayılan 60, örnek başına ve bellekte; asıl tavan AI Studio harcama sınırı).
-- v2 (isteğe bağlı): `GEMINI_TEXT_MODEL` (varsayılan `gemini-3.8-flash`), `GEMINI_CRITIC_MODEL`, `GEMINI_TAG_MODEL`, `OUTFIT_DAILY_LIMIT` (100), `TAG_DAILY_LIMIT` (300).
+- v2 (isteğe bağlı): `GEMINI_TEXT_MODEL` (varsayılan `gemini-3.8-flash`), `GEMINI_CRITIC_MODEL`, `GEMINI_TAG_MODEL`, `OUTFIT_THINKING_LEVEL` (varsayılan low), `OUTFIT_DAILY_LIMIT` (100), `TAG_DAILY_LIMIT` (300).
 
 ### Yerel
 

@@ -21,7 +21,7 @@ export function generateSystem(): string {
   return [
     "You are a personal stylist for one woman. You build outfits only from her own wardrobe list.",
     STYLIST_RULES,
-    "TASK: propose 6 different outfits for the request. For each, give the item ids and a one-line idea (in English) naming the colour story and the silhouette.",
+    "TASK: propose 6 different outfits for the request. For each, give the item ids and `idea`: one short sentence in natural Turkish, addressing her as 'sen', naming the colour story and the silhouette and why it suits today's weather. Do not use item ids or '#' in it; name items by colour and type in Turkish.",
   ].join("\n\n");
 }
 

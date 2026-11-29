@@ -75,37 +75,50 @@ enum TryOnAPI {
 
     static func tryOn(_ req: Request) async throws -> Response {
         guard AppConfig.hasAppKey else { throw APIError.missingKey }
+        let (request, body) = makeRequest(req, baseURL: AppConfig.apiBaseURL, appKey: AppConfig.appKey)
 
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.upload(for: request, from: body)
+        } catch let error as URLError {
+            if error.code == .cancelled { throw CancellationError() }
+            throw APIError.network(error)
+        }
+        return try parse(data: data, response: response)
+    }
+
+    /// Backend accepts these ranges; values outside are left out rather than rejected.
+    static let measurementRanges: [(key: String, range: ClosedRange<Double>)] = [
+        ("heightCm", 120...220), ("weightKg", 30...200),
+        ("bustCm", 50...180), ("waistCm", 40...180), ("hipCm", 50...200),
+    ]
+
+    /// Builds the multipart request and its body.
+    static func makeRequest(_ req: Request, baseURL: URL, appKey: String) -> (URLRequest, Data) {
         var form = MultipartForm()
         form.addFile("person", filename: "person.jpg", mimeType: "image/jpeg", data: req.person)
         form.addFile("garment", filename: "garment.jpg", mimeType: "image/jpeg", data: req.garment)
         form.addField("garmentType", req.garmentType.rawValue)
-        if !req.garmentNote.isEmpty { form.addField("garmentNote", req.garmentNote) }
-        // Backend rejects out-of-range values, so only send plausible ones.
-        let ranges: [(String, Double?, ClosedRange<Double>)] = [
-            ("heightCm", req.heightCm, 120...220), ("weightKg", req.weightKg, 30...200),
-            ("bustCm", req.bustCm, 50...180), ("waistCm", req.waistCm, 40...180), ("hipCm", req.hipCm, 50...200),
-        ]
-        for (key, value, range) in ranges {
+        let note = req.garmentNote.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !note.isEmpty { form.addField("garmentNote", String(note.prefix(80))) }
+        let values = [req.heightCm, req.weightKg, req.bustCm, req.waistCm, req.hipCm]
+        for ((key, range), value) in zip(measurementRanges, values) {
             if let value, range.contains(value) { form.addField(key, String(Int(value.rounded()))) }
         }
         if let bodyType = req.bodyType { form.addField("bodyType", bodyType.rawValue) }
         if let skinTone = req.skinTone { form.addField("skinTone", skinTone.apiValue) }
 
-        var request = URLRequest(url: AppConfig.apiBaseURL.appendingPathComponent("api/tryon"))
+        var request = URLRequest(url: baseURL.appendingPathComponent("api/tryon"))
         request.httpMethod = "POST"
         request.timeoutInterval = timeout
-        request.setValue(AppConfig.appKey, forHTTPHeaderField: "x-app-key")
+        request.setValue(appKey.trimmingCharacters(in: .whitespacesAndNewlines), forHTTPHeaderField: "x-app-key")
         request.setValue(form.contentType, forHTTPHeaderField: "Content-Type")
+        return (request, form.finalize())
+    }
 
-        let data: Data
-        let response: URLResponse
-        do {
-            (data, response) = try await session.upload(for: request, from: form.finalize())
-        } catch let error as URLError {
-            if error.code == .cancelled { throw CancellationError() }
-            throw APIError.network(error)
-        }
+    /// Turns the HTTP response into a result or a typed error.
+    static func parse(data: Data, response: URLResponse) throws -> Response {
         guard let http = response as? HTTPURLResponse else { throw APIError.invalidResponse }
 
         let contentType = http.value(forHTTPHeaderField: "Content-Type") ?? ""
@@ -114,6 +127,7 @@ enum TryOnAPI {
             if let env = try? JSONDecoder().decode(Envelope.self, from: data) {
                 throw APIError.server(code: env.error.code, status: http.statusCode, message: env.error.message ?? "")
             }
+            if http.statusCode == 200 { throw APIError.invalidResponse }
             throw APIError.server(code: "http_\(http.statusCode)", status: http.statusCode, message: "")
         }
 

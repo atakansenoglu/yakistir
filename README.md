@@ -33,3 +33,38 @@ npm test
 APP_SHARED_KEY=dev MOCK=1 npx tsx scripts/dev-server.ts   # http://localhost:3000/lab/
 GEMINI_API_KEY=... APP_SHARED_KEY=dev npx tsx scripts/dev-server.ts   # gerçek model
 ```
+
+## iOS uygulaması (`ios/`)
+
+SwiftUI, iOS 17+, yalnız iPhone. Proje `ios/project.yml` dosyasından [XcodeGen](https://github.com/yonaskolb/XcodeGen) ile üretilir; üretilen `Yakistir.xcodeproj` da depoda durur.
+
+### İlk kurulum
+
+1. Xcode 16 veya üstü ve XcodeGen: `brew install xcodegen`
+2. Uygulama anahtarı: `ios/Yakistir/Config/Secrets.example.xcconfig` dosyasını aynı klasöre `Secrets.xcconfig` adıyla kopyala, `APP_KEY` satırına Vercel'deki `APP_SHARED_KEY` değerini yaz. Bu dosya gitignore'da; asla commit etme. (xcconfig'te `//` yorum başlatır; adres yazacaksan `https:/$()/alan.adi` biçimini kullan.)
+3. `ios/project.yml` değiştiyse: `cd ios && xcodegen generate`
+4. Xcode'da `ios/Yakistir.xcodeproj` aç, Signing & Capabilities'te kendi takımını seç (proje şu an ücretsiz Personal Team ile imzalanıyor).
+
+### Komut satırından
+
+```sh
+cd ios
+xcodebuild -scheme Yakistir -destination 'platform=iOS Simulator,name=iPhone 16' build
+xcodebuild -scheme Yakistir -destination 'platform=iOS Simulator,name=iPhone 16' test
+```
+
+### Telefona kurulum (ücretsiz hesap)
+
+- iPhone'u Mac'e bağla, Xcode'da cihazı seçip Run'a bas.
+- İlk kurulumda telefonda: Ayarlar > Genel > VPN ve Cihaz Yönetimi > geliştirici sertifikası > Güven.
+- Ücretsiz hesapla imzalanan uygulama 7 gün sonra açılmaz; yeniden kurmak gerekir. Aynı anda en fazla 3 kendi uygulaman kurulu olabilir. Share Extension, App Groups, iCloud ve push bildirimi kullanılamaz.
+
+### Yapı
+
+- `Models/`: SwiftData modelleri `Profile`, `Garment`, `TryOn`.
+- `Storage/`: `ImageStore` (Application Support/Images, NSFileProtectionComplete, yedeğe girmez), `ImageProcessing` (küçültme, kırpma, Vision ile kıyafet çerçeveleme), `PersonCheck` (profil fotoğrafında tam boy kişi kontrolü).
+- `Networking/`: `TryOnAPI` (multipart istek, 70 sn zaman aşımı, hata kodları → Türkçe mesaj), `TryOnService` (sonucu kaydetme, aynı kıyafet+fotoğraf için önceki sonucu yeniden kullanma).
+- `Security/`: Face ID / şifre kilidi ve uygulama değiştiricide içerik gizleme.
+- `Views/`: Gardırop, Dene, Geçmiş, Profil sekmeleri ve ilk açılış rehberi.
+
+Gizlilik: fotoğraflar ve ölçüler yalnız telefonda saklanır; deneme sırasında backend üzerinden modele gönderilir, backend saklamaz ve loglamaz. Profil sekmesindeki "Tüm verileri sil" her şeyi siler.

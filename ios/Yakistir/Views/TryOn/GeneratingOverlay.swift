@@ -12,6 +12,9 @@ struct GeneratingOverlay: View {
                 ProgressView().controlSize(.large)
                 Text("Deneniyor…").font(.title3.weight(.semibold))
                 Text("Yaklaşık 15–30 sn").foregroundStyle(.secondary)
+                Label("Fotoğrafın işleniyor, saklanmıyor.", systemImage: "lock.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 TimelineView(.periodic(from: startedAt, by: 1)) { context in
                     Text("\(Int(context.date.timeIntervalSince(startedAt))) sn")
                         .font(.footnote.monospacedDigit())

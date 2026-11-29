@@ -52,6 +52,7 @@ export interface Env {
   GEMINI_CRITIC_MODEL?: string;
   GEMINI_API_REVISION?: string;
   OUTFIT_DAILY_LIMIT?: string;
+  OUTFIT_THINKING_LEVEL?: string;
 }
 
 export interface Deps {
@@ -216,7 +217,12 @@ export async function handleOutfits(request: Request, env: Env, deps: Deps = {})
   const model = modelOk(body.model) ? body.model : env.GEMINI_TEXT_MODEL || DEFAULT_TEXT_MODEL;
   const criticModel = modelOk(body.criticModel) ? body.criticModel : env.GEMINI_CRITIC_MODEL || model;
   const mode: "critic" | "single" = body.mode === "single" ? "single" : "critic";
-  const thinkingLevel = (THINKING_LEVELS as readonly string[]).includes(body.thinkingLevel) ? (body.thinkingLevel as ThinkingLevel) : undefined;
+  // Default thinking is low: higher levels took longer than the time budget in the first live test.
+  const thinkingRaw = body.thinkingLevel || env.OUTFIT_THINKING_LEVEL || "low";
+  const thinkingLevel = (THINKING_LEVELS as readonly string[]).includes(thinkingRaw) ? (thinkingRaw as ThinkingLevel) : undefined;
+  // Whole request must finish inside the 60 s function limit.
+  const deadline = started + 56_000;
+  const left = (reserve = 0) => Math.max(1_000, deadline - now() - reserve);
 
   const common = {
     apiKey: env.GEMINI_API_KEY,
@@ -232,12 +238,12 @@ export async function handleOutfits(request: Request, env: Env, deps: Deps = {})
     let outfits: Outfit[];
     let candidates = 0;
     if (mode === "single") {
-      const one = await generateJson<{ outfits: Outfit[] }>({ ...common, model, system: singleSystem(), text: userText, schema: SINGLE_SCHEMA, signal: AbortSignal.timeout(40_000) });
+      const one = await generateJson<{ outfits: Outfit[] }>({ ...common, model, system: singleSystem(), text: userText, schema: SINGLE_SCHEMA, signal: AbortSignal.timeout(left()) });
       usage = one.usage;
       outfits = Array.isArray(one.data?.outfits) ? one.data.outfits : [];
       candidates = outfits.length;
     } else {
-      const gen = await generateJson<{ outfits: { itemIds: string[]; idea: string }[] }>({ ...common, model, system: generateSystem(), text: userText, schema: GENERATE_SCHEMA, signal: AbortSignal.timeout(30_000) });
+      const gen = await generateJson<{ outfits: { itemIds: string[]; idea: string }[] }>({ ...common, model, system: generateSystem(), text: userText, schema: GENERATE_SCHEMA, signal: AbortSignal.timeout(left(12_000)) });
       usage = gen.usage;
       const cands = (Array.isArray(gen.data?.outfits) ? gen.data.outfits : []).filter((o) => Array.isArray(o?.itemIds));
       const valid = cands.filter((o) => {
@@ -248,16 +254,23 @@ export async function handleOutfits(request: Request, env: Env, deps: Deps = {})
       candidates = valid.length;
       if (valid.length === 0) throw new ProviderError("The model produced no valid outfit", "upstream");
       const list = valid.map((o, n) => `Candidate ${n + 1}: ${o.itemIds.map((id) => `#${id}`).join(" + ")} — ${clean(o.idea, 160)}`).join("\n");
-      const crit = await generateJson<{ picks: Outfit[] }>({
-        ...common,
-        model: criticModel,
-        system: criticSystem(),
-        text: `${userText}\n\nCANDIDATE OUTFITS\n${list}`,
-        schema: CRITIC_SCHEMA,
-        signal: AbortSignal.timeout(25_000),
-      });
-      usage = addUsage(usage, crit.usage);
-      outfits = Array.isArray(crit.data?.picks) ? crit.data.picks : [];
+      try {
+        const crit = await generateJson<{ picks: Outfit[] }>({
+          ...common,
+          model: criticModel,
+          system: criticSystem(),
+          text: `${userText}\n\nCANDIDATE OUTFITS\n${list}`,
+          schema: CRITIC_SCHEMA,
+          signal: AbortSignal.timeout(left()),
+        });
+        usage = addUsage(usage, crit.usage);
+        outfits = Array.isArray(crit.data?.picks) ? crit.data.picks : [];
+      } catch (e) {
+        // The critic is a refinement: if it fails or runs out of time, return the first valid candidates.
+        if (!(e instanceof ProviderError) || e.code === "quota") throw e;
+        warnings.push(`critic skipped: ${e.code}`);
+        outfits = valid.map((o) => ({ itemIds: o.itemIds.map(String), reason: o.idea }));
+      }
     }
 
     const seen = new Set<string>();
@@ -278,8 +291,8 @@ export async function handleOutfits(request: Request, env: Env, deps: Deps = {})
     if (final.length === 0) throw new ProviderError("No valid outfit after checks", "upstream");
 
     const ms = now() - started;
-    log({ event: "outfits", ok: true, ms, model, criticModel: mode === "critic" ? criticModel : undefined, mode, items: req.items.length, kept: filter.kept.length, candidates, returned: final.length, usage });
-    return json(200, { outfits: final, promptVersion: OUTFIT_PROMPT_VERSION, model, mode, kept: filter.kept.length, dropped: filter.dropped, candidates, warnings, usage }, { "X-Duration-Ms": String(ms) });
+    log({ event: "outfits", ok: true, ms, model, thinkingLevel, criticModel: mode === "critic" ? criticModel : undefined, mode, items: req.items.length, kept: filter.kept.length, candidates, returned: final.length, usage });
+    return json(200, { outfits: final, promptVersion: OUTFIT_PROMPT_VERSION, model, mode, thinkingLevel, kept: filter.kept.length, dropped: filter.dropped, candidates, warnings, usage }, { "X-Duration-Ms": String(ms) });
   } catch (e) {
     const ms = now() - started;
     if (e instanceof ProviderError) {

@@ -148,3 +148,19 @@ test("extractText prefers output_text and skips thoughts", () => {
   assert.equal(extractText({ steps: [{ type: "thought", text: "hmm" }, { content: [{ type: "text", text: "ok" }] }] }), "ok");
   assert.deepEqual(parseJsonText("```json\n{\"a\":1}\n```"), { a: 1 });
 });
+
+test("defaults to low thinking and falls back to candidates when the critic fails", async () => {
+  const calls: any[] = [];
+  let n = 0;
+  const fetchImpl = (async (_u: any, init?: RequestInit) => {
+    calls.push(JSON.parse(String(init?.body)));
+    if (n++ === 0) return new Response(JSON.stringify(textResponse({ outfits: [{ itemIds: ["c1", "t1", "b1"], idea: "Deve tüyü ve lacivert." }] })));
+    return new Response(JSON.stringify({ error: { message: "boom" } }), { status: 500 });
+  }) as typeof fetch;
+  const res = await handleOutfits(outfitReq({ items: WARDROBE, weather: COLD, occasion: "office" }), ENV, { ...quiet, fetchImpl });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.outfits[0].reason, "Deve tüyü ve lacivert.");
+  assert.ok(body.warnings.includes("critic skipped: upstream"));
+  assert.equal(calls[0].generation_config.thinking_level, "low");
+});

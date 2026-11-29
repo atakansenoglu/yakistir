@@ -6,10 +6,10 @@ enum GarmentType: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .outerwear: "Dış giyim"
-        case .shirt: "Gömlek"
-        case .tshirt: "Tişört"
-        case .sweater: "Kazak"
+        case .outerwear: "Ceket/mont"
+        case .shirt: "Gömlek/bluz"
+        case .tshirt: "Tişört/üst"
+        case .sweater: "Kazak/hırka"
         case .trousers: "Pantolon"
         case .skirt: "Etek"
         case .shorts: "Şort"
@@ -19,22 +19,22 @@ enum GarmentType: String, Codable, CaseIterable, Identifiable {
 }
 
 enum BodyType: String, Codable, CaseIterable, Identifiable {
-    case hourglass, pear, apple, rectangle, invertedTriangle
+    case slim, average, athletic, curvy, plus
     var id: String { rawValue }
 
     var displayName: String {
         switch self {
-        case .hourglass: "Kum saati"
-        case .pear: "Armut"
-        case .apple: "Elma"
-        case .rectangle: "Dikdörtgen"
-        case .invertedTriangle: "Ters üçgen"
+        case .slim: "İnce"
+        case .average: "Orta"
+        case .athletic: "Atletik"
+        case .curvy: "Kıvrımlı"
+        case .plus: "Büyük beden"
         }
     }
 }
 
 enum SkinTone: String, Codable, CaseIterable, Identifiable {
-    case veryLight, light, medium, olive, tan, dark, veryDark
+    case veryLight, light, medium, tan, brown, dark
     var id: String { rawValue }
 
     var displayName: String {
@@ -42,10 +42,9 @@ enum SkinTone: String, Codable, CaseIterable, Identifiable {
         case .veryLight: "Çok açık"
         case .light: "Açık"
         case .medium: "Orta"
-        case .olive: "Buğday"
-        case .tan: "Esmer"
+        case .tan: "Buğday"
+        case .brown: "Esmer"
         case .dark: "Koyu"
-        case .veryDark: "Çok koyu"
         }
     }
 }

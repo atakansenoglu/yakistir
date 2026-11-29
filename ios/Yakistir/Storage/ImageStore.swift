@@ -20,7 +20,7 @@ struct ImageStore {
 
     /// Writes the image and returns its path relative to `root`.
     @discardableResult
-    func save(_ image: UIImage, in folder: Folder, quality: CGFloat = 0.85) throws -> String {
+    func save(_ image: UIImage, in folder: Folder, quality: CGFloat = 0.9) throws -> String {
         guard let data = image.jpegData(compressionQuality: quality) else { throw StoreError.encodingFailed }
         return try save(jpegData: data, in: folder)
     }

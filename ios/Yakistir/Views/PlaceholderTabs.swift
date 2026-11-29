@@ -1,18 +1,6 @@
 import SwiftUI
 import SwiftData
 
-struct WardrobeView: View {
-    @Query(sort: \Garment.createdAt, order: .reverse) private var garments: [Garment]
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Gardırobun boş", systemImage: "hanger",
-                                   description: Text("Kıyafet ekleme burada olacak. (\(garments.count) parça)"))
-                .navigationTitle("Gardırop")
-        }
-    }
-}
-
 struct TryOnView: View {
     var body: some View {
         NavigationStack {
@@ -33,18 +21,6 @@ struct HistoryView: View {
             ContentUnavailableView("Henüz deneme yok", systemImage: "clock.arrow.circlepath",
                                    description: Text("\(tryOns.count) deneme"))
                 .navigationTitle("Geçmiş")
-        }
-    }
-}
-
-struct ProfileView: View {
-    @Query private var profiles: [Profile]
-
-    var body: some View {
-        NavigationStack {
-            ContentUnavailableView("Profil", systemImage: "person.crop.circle",
-                                   description: Text(profiles.isEmpty ? "Profil henüz oluşturulmadı." : "Profil kayıtlı."))
-                .navigationTitle("Profil")
         }
     }
 }

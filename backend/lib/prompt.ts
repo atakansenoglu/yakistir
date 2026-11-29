@@ -32,9 +32,9 @@ const CATEGORY_TEXT: Record<Category, string> = {
 };
 
 const CATEGORY_KEEP: Record<Category, string> = {
-  top: "Keep her existing bottom garment and shoes unchanged.",
-  bottom: "Keep her existing top and shoes unchanged.",
-  dress: "Replace both her top and bottom with the dress; keep her shoes unless the dress clearly covers them.",
+  top: "Keep her own bottom garment and shoes from image 1. If the new top is open or layered (a jacket, cardigan or open shirt), the clothing underneath must be her own top from image 1, not anything worn under it in image 2.",
+  bottom: "Keep her own top, outerwear and shoes from image 1.",
+  dress: "Replace her top and bottom with the dress; keep her own shoes and outerwear from image 1 unless the dress clearly covers them.",
 };
 
 export function describeBody(input: PromptInput): string {
@@ -57,9 +57,10 @@ export const DEFAULT_TEMPLATE = [
   "Rules:",
   "- Keep her face, hair, skin tone, body shape and pose exactly as in image 1. Her face must stay clearly recognizable.",
   "- Keep the background and lighting of image 1.",
-  "- Copy the garment's colour, pattern, fabric, cut, length and details from image 2 faithfully. Ignore any model, text, prices or store UI in image 2.",
+  "- Transfer ONLY that one garment from image 2. Do not copy anything else shown in image 2: no inner T-shirts or shirts worn under it, no other clothing, scarves, belts, bags, jewellery, shoes or accessories, and not the model's body, hair or pose.",
+  "- Copy that garment's colour, pattern, fabric, cut, length and details faithfully. Ignore any text, prices or store UI in image 2.",
   "- Fit the garment naturally to her body with realistic folds and shadows. Body details: {{body}}.",
-  "- {{keep}}",
+  "- {{keep}} Everything she wears other than the new garment stays exactly as in image 1.",
   "- Show the full body, head to feet, same framing as image 1. No text, watermark or borders.",
 ].join("\n");
 

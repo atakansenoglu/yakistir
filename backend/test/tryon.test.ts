@@ -99,7 +99,7 @@ test("no image in the response is a 502", async () => {
 
 test("prompt template override and dress rule", () => {
   const p = buildPrompt({ category: "dress", measurements: {} }, "G={{garment}} B={{body}} K={{keep}}");
-  assert.equal(p, "G=the dress B=not provided K=Replace both her top and bottom with the dress; keep her shoes unless the dress clearly covers them.");
+  assert.equal(p, "G=the dress B=not provided K=Replace her top and bottom with the dress; keep her own shoes and outerwear from image 1 unless the dress clearly covers them.");
 });
 
 test("extractImage accepts outputs[] fallback", () => {
@@ -128,4 +128,10 @@ test("no-image error carries the response shape without long data", async () => 
   const res = await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch({}, { id: "i1", outputs: [{ type: "text", text: "x".repeat(500) }] }) });
   const j = await res.json();
   assert.match(j.error.message, /"outputs":\[\{"type":"text","text":"<500 chars>"\}\]/);
+});
+
+test("default prompt forbids copying extra items from the product image", () => {
+  const p = buildPrompt({ category: "top", measurements: {} });
+  assert.match(p, /Transfer ONLY that one garment/);
+  assert.match(p, /her own top from image 1/);
 });

@@ -19,12 +19,17 @@ struct NumberField: View {
         }
         .onAppear { text = value.map(Self.format) ?? "" }
         .onChange(of: text) { _, newText in
-            let cleaned = newText.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
-            value = cleaned.isEmpty ? nil : Double(cleaned)
+            value = Self.parse(newText)
         }
     }
 
-    private static func format(_ v: Double) -> String {
+    /// Accepts "70", "70,5" and "70.5"; empty or invalid text gives nil.
+    static func parse(_ text: String) -> Double? {
+        let cleaned = text.replacingOccurrences(of: ",", with: ".").trimmingCharacters(in: .whitespaces)
+        return cleaned.isEmpty ? nil : Double(cleaned)
+    }
+
+    static func format(_ v: Double) -> String {
         v.rounded() == v ? String(Int(v)) : String(v).replacingOccurrences(of: ".", with: ",")
     }
 }

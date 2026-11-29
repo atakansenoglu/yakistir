@@ -50,11 +50,27 @@ targets:
         NSPhotoLibraryAddUsageDescription: "Deneme sonuçlarını fotoğraflarına kaydetmek için izin gerekiyor."
         YakistirAPIBaseURL: "$(API_BASE_URL)"
         YakistirAppKey: "$(APP_KEY)"
+  YakistirTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: YakistirTests
+    dependencies:
+      - target: Yakistir
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.atakansenoglu.yakistir.tests
+        TARGETED_DEVICE_FAMILY: "1"
 schemes:
   Yakistir:
     build:
       targets:
         Yakistir: all
+        YakistirTests: [test]
+    test:
+      targets:
+        - YakistirTests
     run:
       config: Debug
     archive:

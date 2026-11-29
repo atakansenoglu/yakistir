@@ -241,23 +241,39 @@ struct CropRectEditor: View {
     }
 
     private func adjusted(_ s: CGRect, _ handle: Handle, _ dx: CGFloat, _ dy: CGFloat) -> CGRect {
-        if handle == .move {
-            let x = min(max(s.minX + dx, 0), 1 - s.width)
-            let y = min(max(s.minY + dy, 0), 1 - s.height)
-            return CGRect(x: x, y: y, width: s.width, height: s.height)
-        }
-        var minX = s.minX, minY = s.minY, maxX = s.maxX, maxY = s.maxY
         switch handle {
+        case .move: CropMath.moved(s, dx: dx, dy: dy)
+        case .topLeft: CropMath.resized(s, corner: .topLeft, dx: dx, dy: dy, minSize: minSize)
+        case .topRight: CropMath.resized(s, corner: .topRight, dx: dx, dy: dy, minSize: minSize)
+        case .bottomLeft: CropMath.resized(s, corner: .bottomLeft, dx: dx, dy: dy, minSize: minSize)
+        case .bottomRight: CropMath.resized(s, corner: .bottomRight, dx: dx, dy: dy, minSize: minSize)
+        }
+    }
+}
+
+/// Pure geometry for the crop rectangle (normalized 0…1, origin top-left).
+enum CropMath {
+    enum Corner { case topLeft, topRight, bottomLeft, bottomRight }
+
+    static func moved(_ s: CGRect, dx: CGFloat, dy: CGFloat) -> CGRect {
+        let x = min(max(s.minX + dx, 0), 1 - s.width)
+        let y = min(max(s.minY + dy, 0), 1 - s.height)
+        return CGRect(x: x, y: y, width: s.width, height: s.height)
+    }
+
+    static func resized(_ s: CGRect, corner: Corner, dx: CGFloat, dy: CGFloat, minSize: CGFloat) -> CGRect {
+        var minX = s.minX, minY = s.minY, maxX = s.maxX, maxY = s.maxY
+        switch corner {
         case .topLeft: minX += dx; minY += dy
         case .topRight: maxX += dx; minY += dy
         case .bottomLeft: minX += dx; maxY += dy
         case .bottomRight: maxX += dx; maxY += dy
-        case .move: break
         }
-        minX = min(max(minX, 0), maxX - minSize)
-        minY = min(max(minY, 0), maxY - minSize)
-        maxX = max(min(maxX, 1), minX + minSize)
-        maxY = max(min(maxY, 1), minY + minSize)
+        // Clamp only the dragged edges, against the fixed ones, so the opposite corner never moves.
+        let movesLeft = corner == .topLeft || corner == .bottomLeft
+        let movesTop = corner == .topLeft || corner == .topRight
+        if movesLeft { minX = min(max(minX, 0), maxX - minSize) } else { maxX = max(min(maxX, 1), minX + minSize) }
+        if movesTop { minY = min(max(minY, 0), maxY - minSize) } else { maxY = max(min(maxY, 1), minY + minSize) }
         return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
     }
 }

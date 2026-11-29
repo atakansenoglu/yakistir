@@ -116,3 +116,16 @@ test("model quota errors become 503 quota", async () => {
   assert.equal(res.status, 503);
   assert.equal((await res.json()).error.code, "quota");
 });
+
+test("extractImage finds nested and inlineData images", () => {
+  const a = extractImage({ outputs: [{ type: "text", text: "ok" }, { content: [{ type: "image", mime_type: "image/png", data: "AQ==" }] }] });
+  assert.deepEqual([...(a?.data ?? [])], [1]);
+  const b = extractImage({ candidates: [{ content: { parts: [{ text: "x" }, { inlineData: { mimeType: "image/jpeg", data: "Ag==" } }] } }] });
+  assert.equal(b?.mimeType, "image/jpeg");
+});
+
+test("no-image error carries the response shape without long data", async () => {
+  const res = await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch({}, { id: "i1", outputs: [{ type: "text", text: "x".repeat(500) }] }) });
+  const j = await res.json();
+  assert.match(j.error.message, /"outputs":\[\{"type":"text","text":"<500 chars>"\}\]/);
+});

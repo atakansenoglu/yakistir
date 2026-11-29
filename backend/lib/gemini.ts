@@ -40,18 +40,50 @@ function toBase64(bytes: Uint8Array): string {
   return Buffer.from(bytes).toString("base64");
 }
 
-// The response shape is read defensively: output_image is documented,
-// an outputs[] list is accepted as a fallback.
-export function extractImage(body: any): GeneratedImage | null {
-  const candidates: any[] = [];
-  if (body?.output_image) candidates.push(body.output_image);
-  if (Array.isArray(body?.outputs)) candidates.push(...body.outputs);
-  for (const c of candidates) {
-    if (c && typeof c.data === "string" && c.data.length > 0 && (c.type === undefined || c.type === "image")) {
-      return { mimeType: c.mime_type ?? c.mimeType ?? "image/png", data: new Uint8Array(Buffer.from(c.data, "base64")) };
-    }
+// The response shape is read defensively: search the whole body for the first
+// object that carries base64 image data (output_image, outputs[], nested content parts,
+// generateContent-style inlineData).
+function asImage(o: any): GeneratedImage | null {
+  if (!o || typeof o !== "object") return null;
+  const inline = o.inlineData ?? o.inline_data;
+  if (inline && typeof inline.data === "string" && inline.data.length > 0) {
+    return { mimeType: inline.mimeType ?? inline.mime_type ?? "image/png", data: new Uint8Array(Buffer.from(inline.data, "base64")) };
+  }
+  const mime: unknown = o.mime_type ?? o.mimeType;
+  const looksImage = o.type === "image" || (typeof mime === "string" && mime.startsWith("image/"));
+  if (looksImage && typeof o.data === "string" && o.data.length > 0) {
+    return { mimeType: typeof mime === "string" ? mime : "image/png", data: new Uint8Array(Buffer.from(o.data, "base64")) };
   }
   return null;
+}
+
+export function extractImage(body: any, depth = 0): GeneratedImage | null {
+  if (!body || typeof body !== "object" || depth > 8) return null;
+  if (body.output_image && typeof body.output_image.data === "string") {
+    const o = body.output_image;
+    return { mimeType: o.mime_type ?? o.mimeType ?? "image/png", data: new Uint8Array(Buffer.from(o.data, "base64")) };
+  }
+  const direct = asImage(body);
+  if (direct) return direct;
+  for (const v of Array.isArray(body) ? body : Object.values(body)) {
+    const found = extractImage(v, depth + 1);
+    if (found) return found;
+  }
+  return null;
+}
+
+// Structure of a response with long strings replaced by their length, for debugging
+// without copying image data or text into logs.
+export function describeShape(v: any, depth = 0): any {
+  if (depth > 6) return "…";
+  if (typeof v === "string") return v.length > 80 ? `<${v.length} chars>` : v;
+  if (Array.isArray(v)) return v.slice(0, 5).map((x) => describeShape(x, depth + 1));
+  if (v && typeof v === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v)) out[k] = describeShape(x, depth + 1);
+    return out;
+  }
+  return v;
 }
 
 export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedImage> {
@@ -109,7 +141,8 @@ export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedIma
     const reason = body?.status_reason ?? body?.finish_reason ?? "";
     const blocked = /safety|blocked|policy/i.test(String(reason));
     throw new ProviderError(
-      blocked ? "The model declined this image" : "The model returned no image",
+      (blocked ? "The model declined this image" : "The model returned no image") +
+        ` | response: ${JSON.stringify(describeShape(body)).slice(0, 1500)}`,
       blocked ? "blocked" : "no_image",
     );
   }

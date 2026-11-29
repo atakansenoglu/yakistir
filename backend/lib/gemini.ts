@@ -146,6 +146,8 @@ export async function generateTryOn(opts: GenerateOptions): Promise<TryOnResult>
       { type: "image", mime_type: opts.garment.mimeType, data: toBase64(opts.garment.data) },
     ],
     response_format: responseFormat,
+    // Privacy: don't let Google keep the interaction server-side (default is store=true, 55 days on paid tier).
+    store: false,
     ...(opts.thinkingLevel ? { generation_config: { thinking_level: opts.thinkingLevel } } : {}),
   };
 

@@ -186,6 +186,12 @@ test("no thinking level means no generation_config", async () => {
   assert.equal(cap.body.generation_config, undefined);
 });
 
+test("interactions are never stored by Google", async () => {
+  const cap: { body?: any } = {};
+  await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch(cap, { output_image: { data: "AQ==" } }) });
+  assert.equal(cap.body.store, false);
+});
+
 test("live rate is fetched when no fixed rate is set, and failures are tolerated", async () => {
   const { usdToTry, resetRateCacheForTests } = await import("../lib/rate.js");
   resetRateCacheForTests();

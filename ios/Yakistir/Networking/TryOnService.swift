@@ -1,0 +1,57 @@
+import Foundation
+import SwiftData
+import UIKit
+
+/// Runs a try-on against the backend and stores the result locally.
+@MainActor
+enum TryOnService {
+    enum ServiceError: LocalizedError {
+        case missingProfilePhoto, missingGarmentImage, badImage
+        var errorDescription: String? {
+            switch self {
+            case .missingProfilePhoto: "Profil fotoğrafı bulunamadı. Profil sekmesinden yeniden ekle."
+            case .missingGarmentImage: "Kıyafet fotoğrafı bulunamadı."
+            case .badImage: "Sunucudan gelen görsel açılamadı, tekrar dene."
+            }
+        }
+    }
+
+    static func generate(garment: Garment, profile: Profile, context: ModelContext) async throws -> TryOn {
+        guard let photoPath = profile.photoPath,
+              let person = try? Data(contentsOf: ImageStore.shared.url(for: photoPath)) else {
+            throw ServiceError.missingProfilePhoto
+        }
+        guard let garmentData = try? Data(contentsOf: ImageStore.shared.url(for: garment.imagePath)) else {
+            throw ServiceError.missingGarmentImage
+        }
+
+        let response = try await TryOnAPI.tryOn(.init(
+            person: person, garment: garmentData, garmentType: garment.garmentType, garmentNote: garment.note,
+            heightCm: profile.heightCm, weightKg: profile.weightKg,
+            bustCm: profile.bustCm, waistCm: profile.waistCm, hipCm: profile.hipCm,
+            bodyType: profile.bodyType, skinTone: profile.skinTone))
+        try Task.checkCancellation()
+
+        guard let image = UIImage(data: response.imageData) else { throw ServiceError.badImage }
+        let path = try ImageStore.shared.save(image, in: .results, quality: 0.92)
+        let tryOn = TryOn(garment: garment, resultImagePath: path, profilePhotoPath: photoPath,
+                          model: response.model, durationMs: response.durationMs,
+                          thinkingLevel: response.thinkingLevel,
+                          estimatedTry: response.usage?.estimatedTry, estimatedUsd: response.usage?.estimatedUsd)
+        context.insert(tryOn)
+        try? context.save()
+        return tryOn
+    }
+
+    /// Most recent result for this garment made with the profile's current photo, if any.
+    static func existing(for garment: Garment, profile: Profile) -> TryOn? {
+        garment.tryOns
+            .filter { $0.profilePhotoPath == profile.photoPath && $0.profilePhotoPath != nil }
+            .max { $0.createdAt < $1.createdAt }
+    }
+
+    static func delete(_ tryOn: TryOn, context: ModelContext) {
+        ImageStore.shared.delete(tryOn.resultImagePath)
+        context.delete(tryOn)
+    }
+}

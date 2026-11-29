@@ -1,0 +1,140 @@
+import SwiftUI
+import SwiftData
+
+struct TryOnView: View {
+    @Binding var tab: AppTab
+
+    @Environment(\.modelContext) private var context
+    @Query private var profiles: [Profile]
+    @Query(sort: \Garment.createdAt, order: .reverse) private var garments: [Garment]
+
+    @State private var selectedID: PersistentIdentifier?
+    @State private var task: Task<Void, Never>?
+    @State private var startedAt: Date?
+    @State private var shownResult: TryOn?
+    @State private var errorMessage: String?
+
+    private var profile: Profile? { profiles.first }
+    private var selected: Garment? {
+        garments.first { $0.persistentModelID == selectedID } ?? garments.first
+    }
+
+    var body: some View {
+        NavigationStack {
+            Group {
+                if profile?.photoPath == nil {
+                    ContentUnavailableView {
+                        Label("Önce profilini oluştur", systemImage: "person.crop.circle.badge.plus")
+                    } description: {
+                        Text("Kıyafetleri üzerinde görebilmek için tam boy bir fotoğrafın gerekiyor.")
+                    } actions: {
+                        Button("Profile git") { tab = .profile }.buttonStyle(.borderedProminent)
+                    }
+                } else if garments.isEmpty {
+                    ContentUnavailableView {
+                        Label("Gardırobun boş", systemImage: "hanger")
+                    } description: {
+                        Text("Denemek için önce gardıroba bir kıyafet ekle.")
+                    } actions: {
+                        Button("Gardıroba git") { tab = .wardrobe }.buttonStyle(.borderedProminent)
+                    }
+                } else if let profile, let selected {
+                    content(profile: profile, garment: selected)
+                }
+            }
+            .navigationTitle("Dene")
+        }
+        .overlay {
+            if let startedAt { GeneratingOverlay(startedAt: startedAt) { cancel() } }
+        }
+        .fullScreenCover(item: $shownResult) { tryOn in
+            TryOnResultView(tryOn: tryOn)
+        }
+        .alert("Deneme yapılamadı", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            Button("Tamam", role: .cancel) {}
+        } message: {
+            Text(errorMessage ?? "")
+        }
+    }
+
+    @ViewBuilder
+    private func content(profile: Profile, garment: Garment) -> some View {
+        let existing = TryOnService.existing(for: garment, profile: profile)
+        VStack(spacing: 16) {
+            HStack(spacing: 12) {
+                Color(.secondarySystemBackground)
+                    .overlay { StoredImage(path: profile.photoPath, contentMode: .fit) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                Image(systemName: "plus").foregroundStyle(.secondary)
+                Color(.secondarySystemBackground)
+                    .overlay { StoredImage(path: garment.imagePath, contentMode: .fit) }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+            .frame(maxHeight: .infinity)
+            .padding(.horizontal)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    ForEach(garments) { g in
+                        Button { selectedID = g.persistentModelID } label: {
+                            Color(.secondarySystemBackground)
+                                .overlay { StoredImage(path: g.imagePath, contentMode: .fit) }
+                                .frame(width: 70, height: 90)
+                                .clipShape(RoundedRectangle(cornerRadius: 10))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 10)
+                                        .stroke(g.persistentModelID == garment.persistentModelID ? Color.accentColor : .clear, lineWidth: 3)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.horizontal)
+                .padding(.vertical, 2)
+            }
+
+            VStack(spacing: 8) {
+                if let existing {
+                    Button { shownResult = existing } label: {
+                        Text("Sonucu göster").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    Button("Yeniden üret") { start(garment: garment, profile: profile) }
+                    Text("Bu kıyafeti bu fotoğrafla daha önce denedin.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                } else {
+                    Button { start(garment: garment, profile: profile) } label: {
+                        Label("Dene", systemImage: "sparkles").frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    Text("\(garment.garmentType.displayName)\(garment.note.isEmpty ? "" : " · \(garment.note)")")
+                        .font(.footnote).foregroundStyle(.secondary).lineLimit(1)
+                }
+            }
+            .padding(.horizontal)
+            .padding(.bottom)
+        }
+    }
+
+    private func start(garment: Garment, profile: Profile) {
+        startedAt = .now
+        task = Task {
+            defer { startedAt = nil; task = nil }
+            do {
+                shownResult = try await TryOnService.generate(garment: garment, profile: profile, context: context)
+            } catch is CancellationError {
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
+    }
+
+    private func cancel() {
+        task?.cancel()
+        startedAt = nil
+    }
+}

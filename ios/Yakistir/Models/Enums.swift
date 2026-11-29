@@ -37,6 +37,9 @@ enum SkinTone: String, Codable, CaseIterable, Identifiable {
     case veryLight, light, medium, tan, brown, dark
     var id: String { rawValue }
 
+    /// Value the backend expects.
+    var apiValue: String { self == .veryLight ? "very-light" : rawValue }
+
     var displayName: String {
         switch self {
         case .veryLight: "Çok açık"

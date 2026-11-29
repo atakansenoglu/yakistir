@@ -47,7 +47,8 @@
     <section class="card">
       <h2>Girdiler</h2>
       <label for="key">Uygulama anahtarı</label>
-      <input id="key" type="password" autocomplete="off">
+      <div style="display:flex;gap:8px"><input id="key" type="text" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" style="font-family:ui-monospace,monospace"><button id="checkKey" type="button">Kontrol et</button></div>
+      <div class="status" id="keyStatus"></div>
       <label for="person">Vücut fotoğrafı (tam boy)</label>
       <input id="person" type="file" accept="image/*">
       <label for="garment">Giysi görseli / ekran görüntüsü</label>
@@ -97,7 +98,16 @@
   const $ = (id) => document.getElementById(id);
   const runs = [];
   try { $("key").value = localStorage.getItem("labKey") || ""; } catch {}
-  $("key").addEventListener("change", () => { try { localStorage.setItem("labKey", $("key").value); } catch {} });
+  $("key").addEventListener("input", () => { try { localStorage.setItem("labKey", $("key").value.trim()); } catch {} $("keyStatus").textContent = ""; });
+  $("checkKey").addEventListener("click", async () => {
+    const key = $("key").value.trim();
+    try {
+      const j = await (await fetch("/api/health", { headers: { "x-app-key": key } })).json();
+      $("keyStatus").textContent = !j.configured ? "Sunucuda anahtarlar eksik."
+        : j.keyOk ? "✓ Anahtar doğru."
+        : `✗ Anahtar tutmuyor: sen ${key.length} karakter girdin, sunucudaki ${j.serverKeyLength} karakter.`;
+    } catch (e) { $("keyStatus").textContent = "Kontrol edilemedi: " + e.message; }
+  });
 
   // Draw to a canvas: downscales to 1024 px on the long side and drops EXIF/location data.
   async function prepare(file) {

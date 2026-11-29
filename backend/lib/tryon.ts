@@ -2,7 +2,7 @@
 // Privacy: images and measurements are never logged or stored; only timing and error codes are.
 
 import { ALLOWED_MIME, MAX_IMAGE_BYTES, checkAppKey, takeDailySlot } from "./guard.js";
-import { ProviderError, generateTryOn, type ImageInput } from "./gemini.js";
+import { ProviderError, THINKING_LEVELS, generateTryOn, type ImageInput, type ThinkingLevel } from "./gemini.js";
 import {
   BODY_TYPES,
   CATEGORIES,
@@ -23,6 +23,7 @@ export interface Env {
   GEMINI_MODEL?: string;
   GEMINI_API_REVISION?: string;
   DAILY_LIMIT?: string;
+  GEMINI_THINKING_LEVEL?: string;
 }
 
 export interface Deps {
@@ -123,6 +124,10 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
   // Developer-only overrides used by the /lab page.
   const template = form.get("promptTemplate");
   const aspectRatio = form.get("aspectRatio");
+  const thinkingRaw = form.get("thinkingLevel") || env.GEMINI_THINKING_LEVEL || "";
+  const thinkingLevel = (THINKING_LEVELS as readonly string[]).includes(String(thinkingRaw))
+    ? (thinkingRaw as ThinkingLevel)
+    : undefined;
   const prompt = buildPrompt(
     { category: category as Category, garmentType, garmentNote: garmentNote || undefined, measurements, bodyType, skinTone },
     typeof template === "string" && template.trim() ? template : undefined,
@@ -137,12 +142,13 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
       person,
       garment,
       aspectRatio: typeof aspectRatio === "string" && /^\d+:\d+$/.test(aspectRatio) ? aspectRatio : undefined,
+      thinkingLevel,
       apiRevision: env.GEMINI_API_REVISION || DEFAULT_API_REVISION,
       signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
       fetchImpl: deps.fetchImpl,
     });
     const ms = now() - started;
-    log({ event: "tryon", ok: true, ms, model, category, garmentType });
+    log({ event: "tryon", ok: true, ms, model, category, garmentType, thinkingLevel, usage: image.usage });
     return new Response(new Blob([Buffer.from(image.data)]), {
       status: 200,
       headers: {
@@ -150,6 +156,8 @@ export async function handleTryOn(request: Request, env: Env, deps: Deps = {}): 
         "Cache-Control": "no-store",
         "X-Duration-Ms": String(ms),
         "X-Model": model,
+        "X-Thinking-Level": thinkingLevel ?? "default",
+        ...(image.usage ? { "X-Usage": JSON.stringify(image.usage) } : {}),
       },
     });
   } catch (err) {

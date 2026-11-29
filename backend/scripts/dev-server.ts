@@ -11,7 +11,11 @@ const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".j
 const mockFetch: typeof fetch = async (_u, init) => {
   const body = JSON.parse(String(init?.body));
   await new Promise((r) => setTimeout(r, 500));
-  return new Response(JSON.stringify({ output_image: { data: body.input[1].data, mime_type: "image/jpeg" } }));
+  return new Response(JSON.stringify({
+    status: "completed",
+    steps: [{ type: "model_output", content: [{ type: "image", data: body.input[1].data, mime_type: "image/jpeg" }] }],
+    usage: { total_input_tokens: 900, total_output_tokens: 1120, total_thought_tokens: body.generation_config ? 0 : 400, total_tokens: 2420, output_tokens_by_modality: [{ modality: "image", tokens: 1120 }] },
+  }));
 };
 
 createServer(async (req, res) => {

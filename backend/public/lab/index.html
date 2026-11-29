@@ -72,6 +72,8 @@
         <div><label for="bodyType">Vücut tipi</label><select id="bodyType"><option value="">—</option><option value="slim">İnce</option><option value="average">Orta</option><option value="athletic">Atletik</option><option value="curvy">Kıvrımlı</option><option value="plus">Büyük beden</option></select></div>
         <div><label for="skinTone">Ten rengi</label><select id="skinTone"><option value="">—</option><option value="very-light">Çok açık</option><option value="light">Açık</option><option value="medium">Orta</option><option value="tan">Buğday</option><option value="brown">Esmer</option><option value="dark">Koyu</option></select></div>
       </div>
+      <label for="thinkingLevel">Düşünme seviyesi</label>
+      <select id="thinkingLevel"><option value="">Varsayılan (medium)</option><option value="minimal">minimal</option><option value="low">low</option><option value="medium">medium</option><option value="high">high</option></select>
       <details>
         <summary>Prompt şablonu (boş bırakılırsa sunucudaki varsayılan)</summary>
         <label for="template">Yer tutucular: {{garment}} {{body}} {{keep}}</label>
@@ -88,7 +90,9 @@
           <span>İyi: <b id="sGood">0</b> / <b id="sVoted">0</b></span>
           <span>Hata: <b id="sErr">0</b> / <b id="sAll">0</b></span>
           <span>Ort. süre: <b id="sMs">–</b></span>
+          <span>Ort. maliyet: <b id="sUsd">–</b></span>
         </div>
+        <p class="note" id="byLevel" style="margin:0 0 6px"></p>
         <p class="note" style="margin:0">Hedef: 15 denemenin en az 12'si iyi, hata oranı %10'un altında, süre yaklaşık 30 sn.</p>
       </div>
       <div class="results" id="results"></div>
@@ -147,6 +151,18 @@
     $("sVoted").textContent = voted.length;
     $("sErr").textContent = done.length - ok.length;
     $("sAll").textContent = done.length;
+    const costed = ok.filter((r) => r.usage);
+    $("sUsd").textContent = costed.length ? "$" + (costed.reduce((a, r) => a + r.usage.estimatedUsd, 0) / costed.length).toFixed(4) : "–";
+    const levels = {};
+    for (const r of ok) {
+      if (!levels[r.level]) levels[r.level] = { n: 0, good: 0, voted: 0, usd: 0, costed: 0, ms: 0 };
+      const L = levels[r.level];
+      L.n++; L.ms += r.ms;
+      if (r.vote) { L.voted++; if (r.vote === "good") L.good++; }
+      if (r.usage) { L.usd += r.usage.estimatedUsd; L.costed++; }
+    }
+    $("byLevel").textContent = Object.entries(levels).map(([k, L]) =>
+      `${k}: ${L.good}/${L.voted} iyi, ort. ${(L.ms / L.n / 1000).toFixed(1)} sn` + (L.costed ? `, ort. $${(L.usd / L.costed).toFixed(4)}` : "")).join(" · ");
     $("sMs").textContent = ok.length ? (ok.reduce((a, r) => a + r.ms, 0) / ok.length / 1000).toFixed(1) + " sn" : "–";
 
     const box = $("results");
@@ -157,7 +173,7 @@
       if (r.url) { const img = document.createElement("img"); img.src = r.url; img.alt = "Sonuç " + r.n; el.append(img); }
       const meta = document.createElement("div");
       meta.className = "meta";
-      meta.textContent = `#${r.n} · ${r.category}` + (r.ms ? ` · ${(r.ms / 1000).toFixed(1)} sn` : "") + (r.model ? ` · ${r.model}` : "") + (r.custom ? " · özel prompt" : "");
+      meta.textContent = `#${r.n} · ${r.category}` + (r.ms ? ` · ${(r.ms / 1000).toFixed(1)} sn` : "") + (r.model ? ` · ${r.model}` : "") + (r.level ? ` · düşünme: ${r.level}` : "") + (r.usage ? ` · ${r.usage.totalTokens} token (düşünme ${r.usage.thoughtTokens}) · ~$${r.usage.estimatedUsd.toFixed(4)}` : "") + (r.custom ? " · özel prompt" : "");
       el.append(meta);
       if (r.ok === undefined) { const p = document.createElement("div"); p.className = "meta"; p.textContent = "Üretiliyor…"; el.append(p); }
       if (r.error) { const p = document.createElement("div"); p.className = "err"; p.textContent = r.error; el.append(p); }
@@ -182,7 +198,7 @@
     const fd = new FormData();
     fd.append("person", prepared.person, "person.jpg");
     fd.append("garment", prepared.garment, "garment.jpg");
-    for (const id of ["garmentType", "garmentNote", "heightCm", "weightKg", "bustCm", "waistCm", "hipCm", "bodyType", "skinTone", "aspectRatio"]) {
+    for (const id of ["thinkingLevel", "garmentType", "garmentNote", "heightCm", "weightKg", "bustCm", "waistCm", "hipCm", "bodyType", "skinTone", "aspectRatio"]) {
       if ($(id).value) fd.append(id, $(id).value);
     }
     const custom = $("template").value.trim();
@@ -199,6 +215,8 @@
       if (r.ok) {
         run.ok = true;
         run.model = r.headers.get("x-model");
+        run.level = r.headers.get("x-thinking-level");
+        try { run.usage = JSON.parse(r.headers.get("x-usage") || "null"); } catch { run.usage = null; }
         run.url = URL.createObjectURL(await r.blob());
       } else {
         const j = await r.json().catch(() => ({}));

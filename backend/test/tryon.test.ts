@@ -152,3 +152,34 @@ test("garmentType sets category and the note names the exact piece", async () =>
 test("unknown garmentType is rejected", async () => {
   assert.equal((await handleTryOn(req(form({ garmentType: "hat" })), ENV, quiet)).status, 400);
 });
+
+test("thinking level is sent and usage comes back with a cost estimate", async () => {
+  const cap: { body?: any } = {};
+  const res = await handleTryOn(req(form({ thinkingLevel: "minimal" })), ENV, {
+    ...quiet,
+    fetchImpl: fakeFetch(cap, {
+      id: "i1",
+      status: "completed",
+      steps: [{ type: "model_output", content: [{ type: "image", mime_type: "image/png", data: "AQ==" }] }],
+      usage: {
+        total_input_tokens: 1000,
+        total_output_tokens: 1120,
+        total_thought_tokens: 200,
+        total_tokens: 2320,
+        output_tokens_by_modality: [{ modality: "image", tokens: 1120 }],
+      },
+    }),
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(cap.body.generation_config, { thinking_level: "minimal" });
+  assert.equal(res.headers.get("x-thinking-level"), "minimal");
+  const usage = JSON.parse(res.headers.get("x-usage") ?? "{}");
+  assert.equal(usage.imageOutputTokens, 1120);
+  assert.equal(usage.estimatedUsd, 0.0366); // 1000*1.5 + 1120*30 + 200*7.5 per 1M
+});
+
+test("no thinking level means no generation_config", async () => {
+  const cap: { body?: any } = {};
+  await handleTryOn(req(form()), ENV, { ...quiet, fetchImpl: fakeFetch(cap, { output_image: { data: "AQ==" } }) });
+  assert.equal(cap.body.generation_config, undefined);
+});

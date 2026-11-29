@@ -20,6 +20,7 @@ Gizlilik: görseller ve ölçüler loglanmaz, saklanmaz. Loga yalnız süre, mod
 - Root Directory: `backend`, Framework Preset: Other.
 - Ortam değişkenleri: `GEMINI_API_KEY` (zorunlu), `APP_SHARED_KEY` (zorunlu, uzun rastgele değer),
   `GEMINI_MODEL` (varsayılan `gemini-nano-banana-2.1`), `GEMINI_API_REVISION` (varsayılan `2026-05-20`),
+  `GEMINI_THINKING_LEVEL` (isteğe bağlı: minimal | low | medium | high; boşsa model varsayılanı),
   `DAILY_LIMIT` (varsayılan 60, örnek başına ve bellekte; asıl tavan AI Studio harcama sınırı).
 
 ### Yerel

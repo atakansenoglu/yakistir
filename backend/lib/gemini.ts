@@ -13,6 +13,7 @@ export interface GenerateOptions {
   person: ImageInput;
   garment: ImageInput;
   aspectRatio?: string;
+  thinkingLevel?: ThinkingLevel;
   imageSize?: "1K" | "2K" | "4K";
   apiRevision?: string;
   signal?: AbortSignal;
@@ -22,6 +23,50 @@ export interface GenerateOptions {
 export interface GeneratedImage {
   mimeType: string;
   data: Uint8Array;
+}
+
+export const THINKING_LEVELS = ["minimal", "low", "medium", "high"] as const;
+export type ThinkingLevel = (typeof THINKING_LEVELS)[number];
+
+export interface Usage {
+  inputTokens: number;
+  outputTokens: number;
+  thoughtTokens: number;
+  imageOutputTokens: number;
+  totalTokens: number;
+  estimatedUsd: number;
+}
+
+export interface TryOnResult extends GeneratedImage {
+  usage?: Usage;
+}
+
+// Standard paid-tier prices for gemini-nano-banana-2.1 per 1M tokens (ai.google.dev, read 2026-11-28).
+const USD_PER_M = { input: 1.5, textOut: 7.5, imageOut: 30 };
+
+export function readUsage(body: any): Usage | undefined {
+  const u = body?.usage;
+  if (!u || typeof u !== "object") return undefined;
+  const n = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : 0);
+  const byModality = Array.isArray(u.output_tokens_by_modality) ? u.output_tokens_by_modality : [];
+  const imageOut = n(byModality.find((m: any) => m?.modality === "image")?.tokens);
+  const inputTokens = n(u.total_input_tokens);
+  const outputTokens = n(u.total_output_tokens);
+  const thoughtTokens = n(u.total_thought_tokens);
+  const estimatedUsd =
+    (inputTokens * USD_PER_M.input +
+      imageOut * USD_PER_M.imageOut +
+      Math.max(0, outputTokens - imageOut) * USD_PER_M.textOut +
+      thoughtTokens * USD_PER_M.textOut) /
+    1e6;
+  return {
+    inputTokens,
+    outputTokens,
+    thoughtTokens,
+    imageOutputTokens: imageOut,
+    totalTokens: n(u.total_tokens),
+    estimatedUsd: Math.round(estimatedUsd * 10000) / 10000,
+  };
 }
 
 export class ProviderError extends Error {
@@ -86,7 +131,7 @@ export function describeShape(v: any, depth = 0): any {
   return v;
 }
 
-export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedImage> {
+export async function generateTryOn(opts: GenerateOptions): Promise<TryOnResult> {
   const doFetch = opts.fetchImpl ?? fetch;
   const responseFormat: Record<string, string> = { type: "image", image_size: opts.imageSize ?? "1K" };
   if (opts.aspectRatio) responseFormat.aspect_ratio = opts.aspectRatio;
@@ -99,6 +144,7 @@ export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedIma
       { type: "image", mime_type: opts.garment.mimeType, data: toBase64(opts.garment.data) },
     ],
     response_format: responseFormat,
+    ...(opts.thinkingLevel ? { generation_config: { thinking_level: opts.thinkingLevel } } : {}),
   };
 
   let res: Response;
@@ -146,5 +192,5 @@ export async function generateTryOn(opts: GenerateOptions): Promise<GeneratedIma
       blocked ? "blocked" : "no_image",
     );
   }
-  return image;
+  return { ...image, usage: readUsage(body) };
 }

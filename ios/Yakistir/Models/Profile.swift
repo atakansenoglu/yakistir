@@ -13,6 +13,9 @@ final class Profile {
     var bodyTypeRaw: String?
     var skinToneRaw: String?
     var updatedAt: Date
+    /// Result of the full-body person check for the current photo: "passed", "failed",
+    /// "overridden" (user chose "Yine de kullan"), or nil when not checked yet.
+    var photoCheck: String?
 
     init(photoPath: String? = nil, heightCm: Double? = nil, weightKg: Double? = nil,
          bustCm: Double? = nil, waistCm: Double? = nil, hipCm: Double? = nil,
@@ -27,6 +30,9 @@ final class Profile {
         self.skinToneRaw = skinTone?.rawValue
         self.updatedAt = .now
     }
+
+    /// Whether the current photo may be sent for a try-on.
+    var photoUsable: Bool { photoCheck == "passed" || photoCheck == "overridden" }
 
     var bodyType: BodyType? {
         get { bodyTypeRaw.flatMap(BodyType.init(rawValue:)) }

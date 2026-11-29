@@ -6,17 +6,19 @@ import UIKit
 @MainActor
 enum TryOnService {
     enum ServiceError: LocalizedError {
-        case missingProfilePhoto, missingGarmentImage, badImage
+        case missingProfilePhoto, missingGarmentImage, badImage, photoNotUsable
         var errorDescription: String? {
             switch self {
             case .missingProfilePhoto: "Profil fotoğrafı bulunamadı. Profil sekmesinden yeniden ekle."
             case .missingGarmentImage: "Kıyafet fotoğrafı bulunamadı."
             case .badImage: "Sunucudan gelen görsel açılamadı, tekrar dene."
+            case .photoNotUsable: PersonCheck.warning
             }
         }
     }
 
     static func generate(garment: Garment, profile: Profile, context: ModelContext) async throws -> TryOn {
+        guard profile.photoUsable else { throw ServiceError.photoNotUsable }
         guard let photoPath = profile.photoPath,
               let person = try? Data(contentsOf: ImageStore.shared.url(for: photoPath)) else {
             throw ServiceError.missingProfilePhoto

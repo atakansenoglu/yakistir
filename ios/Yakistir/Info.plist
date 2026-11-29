@@ -28,6 +28,8 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Kıyafet ve profil fotoğrafı çekmek için kamerana erişim gerekiyor.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Uygulamayı kilitleyip yalnızca senin açabilmen için Face ID kullanılır.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Deneme sonuçlarını fotoğraflarına kaydetmek için izin gerekiyor.</string>
 	<key>NSPhotoLibraryUsageDescription</key>

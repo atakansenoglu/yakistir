@@ -36,6 +36,9 @@ enum ImageProcessing {
         guard let cg = image.cgImage else { return nil }
         return await Task.detached(priority: .userInitiated) { () -> CGRect? in
             let request = VNGenerateForegroundInstanceMaskRequest()
+            #if targetEnvironment(simulator)
+            request.preferCPU()
+            #endif
             let handler = VNImageRequestHandler(cgImage: cg, orientation: .up)
             do {
                 try handler.perform([request])

@@ -47,6 +47,11 @@ struct ImageStore {
         try? FileManager.default.removeItem(at: url(for: relativePath))
     }
 
+    /// Removes every stored image.
+    func deleteAll() {
+        try? FileManager.default.removeItem(at: root)
+    }
+
     private func directory(for folder: Folder) throws -> URL {
         let fm = FileManager.default
         var dir = root.appendingPathComponent(folder.rawValue, isDirectory: true)

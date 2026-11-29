@@ -46,6 +46,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSCameraUsageDescription: "Kıyafet ve profil fotoğrafı çekmek için kamerana erişim gerekiyor."
         NSPhotoLibraryUsageDescription: "Kıyafet ve profil fotoğrafı seçmek için fotoğraflarına erişim gerekiyor."
+        NSFaceIDUsageDescription: "Uygulamayı kilitleyip yalnızca senin açabilmen için Face ID kullanılır."
         NSPhotoLibraryAddUsageDescription: "Deneme sonuçlarını fotoğraflarına kaydetmek için izin gerekiyor."
         YakistirAPIBaseURL: "$(API_BASE_URL)"
         YakistirAppKey: "$(APP_KEY)"

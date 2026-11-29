@@ -30,6 +30,14 @@ struct TryOnView: View {
                     } actions: {
                         Button("Profile git") { tab = .profile }.buttonStyle(.borderedProminent)
                     }
+                } else if profile?.photoCheck == "failed" {
+                    ContentUnavailableView {
+                        Label("Profil fotoğrafı uygun değil", systemImage: "person.fill.questionmark")
+                    } description: {
+                        Text(PersonCheck.warning)
+                    } actions: {
+                        Button("Profile git") { tab = .profile }.buttonStyle(.borderedProminent)
+                    }
                 } else if garments.isEmpty {
                     ContentUnavailableView {
                         Label("Gardırobun boş", systemImage: "hanger")
@@ -44,6 +52,7 @@ struct TryOnView: View {
             }
             .navigationTitle("Dene")
         }
+        .task(id: profile?.photoPath) { await checkLegacyPhoto() }
         .overlay {
             if let startedAt { GeneratingOverlay(startedAt: startedAt) { cancel() } }
         }
@@ -120,7 +129,21 @@ struct TryOnView: View {
         }
     }
 
+    /// Photos saved before the person check existed get checked once here.
+    private func checkLegacyPhoto() async {
+        guard let profile, profile.photoCheck == nil, let path = profile.photoPath,
+              let image = ImageStore.shared.load(path) else { return }
+        switch await PersonCheck.check(image) {
+        case .passed, .unavailable: profile.photoCheck = "passed"
+        case .noPerson, .notFullBody: profile.photoCheck = "failed"
+        }
+    }
+
     private func start(garment: Garment, profile: Profile) {
+        guard profile.photoUsable else {
+            errorMessage = PersonCheck.warning
+            return
+        }
         startedAt = .now
         task = Task {
             defer { startedAt = nil; task = nil }

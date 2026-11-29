@@ -17,14 +17,18 @@ struct ProfileView: View {
             }
             .navigationTitle("Profil")
         }
-        .task {
-            if profiles.isEmpty { context.insert(Profile()) }
+        .onChange(of: profiles.isEmpty, initial: true) { _, isEmpty in
+            if isEmpty { context.insert(Profile()) }
         }
     }
 }
 
 private struct ProfileForm: View {
+    @Environment(\.modelContext) private var context
     @Bindable var profile: Profile
+    @AppStorage(AppLock.enabledKey) private var lockEnabled = true
+    @State private var pendingPhoto: UIImage?
+    @State private var showDeleteAll = false
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
     @State private var isLoadingPhoto = false
@@ -80,8 +84,48 @@ private struct ProfileForm: View {
                     ForEach(SkinTone.allCases) { Text($0.displayName).tag(Optional($0)) }
                 }
             }
+
+            Section {
+                Toggle("Face ID / şifre ile kilitle", isOn: $lockEnabled)
+                    .disabled(!AppLock.canAuthenticate)
+            } header: {
+                Text("Güvenlik")
+            } footer: {
+                Text(AppLock.canAuthenticate
+                     ? "Açılışta ve uygulamaya geri döndüğünde kimliğin sorulur."
+                     : "Bu cihazda şifre tanımlı olmadığı için kilit kullanılamıyor.")
+            }
+
+            Section {
+                Button("Tüm verileri sil", role: .destructive) { showDeleteAll = true }
+            } footer: {
+                Text("Profil, gardırop ve tüm denemeler bu telefondan silinir.")
+            }
         }
         .scrollDismissesKeyboard(.interactively)
+        .onChange(of: lockEnabled) { old, new in
+            // Turning the lock off requires proving you are the owner.
+            guard old, !new else { return }
+            Task {
+                if !(await AppLock.authenticate(reason: "Kilidi kapatmak için kimliğini doğrula")) { lockEnabled = true }
+            }
+        }
+        .confirmationDialog("Tüm veriler silinsin mi?", isPresented: $showDeleteAll, titleVisibility: .visible) {
+            Button("Tümünü sil", role: .destructive) { deleteAll() }
+            Button("Vazgeç", role: .cancel) {}
+        } message: {
+            Text("Profil fotoğrafın, ölçülerin, gardırobun ve tüm deneme sonuçların bu telefondan kalıcı olarak silinir. Bu işlem geri alınamaz.")
+        }
+        .alert("Tam boy fotoğraf gerekli",
+               isPresented: Binding(get: { pendingPhoto != nil }, set: { if !$0 { pendingPhoto = nil } })) {
+            Button("Başka fotoğraf seç", role: .cancel) { pendingPhoto = nil }
+            Button("Yine de kullan") {
+                if let image = pendingPhoto { store(image, check: "overridden") }
+                pendingPhoto = nil
+            }
+        } message: {
+            Text(PersonCheck.warning)
+        }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
@@ -95,9 +139,11 @@ private struct ProfileForm: View {
             guard let item else { return }
             isLoadingPhoto = true
             Task {
-                defer { isLoadingPhoto = false; pickerItem = nil }
+                pickerItem = nil
                 if let data = try? await item.loadTransferable(type: Data.self), let image = UIImage(data: data) {
                     setPhoto(image)
+                } else {
+                    isLoadingPhoto = false
                 }
             }
         }
@@ -122,9 +168,30 @@ private struct ProfileForm: View {
 
     private func setPhoto(_ image: UIImage) {
         let resized = ImageProcessing.normalized(image, maxSide: 1024)
+        isLoadingPhoto = true
+        Task {
+            let outcome = await PersonCheck.check(resized)
+            isLoadingPhoto = false
+            switch outcome {
+            case .passed, .unavailable: store(resized, check: "passed")
+            case .noPerson, .notFullBody: pendingPhoto = resized
+            }
+        }
+    }
+
+    private func store(_ resized: UIImage, check: String) {
         guard let path = try? ImageStore.shared.save(resized, in: .profile, quality: 0.9) else { return }
         if let old = profile.photoPath { ImageStore.shared.delete(old) }
         profile.photoPath = path
+        profile.photoCheck = check
         profile.updatedAt = .now
+    }
+
+    private func deleteAll() {
+        for t in (try? context.fetch(FetchDescriptor<TryOn>())) ?? [] { context.delete(t) }
+        for g in (try? context.fetch(FetchDescriptor<Garment>())) ?? [] { context.delete(g) }
+        for p in (try? context.fetch(FetchDescriptor<Profile>())) ?? [] { context.delete(p) }
+        try? context.save()
+        ImageStore.shared.deleteAll()
     }
 }

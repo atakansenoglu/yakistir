@@ -4,14 +4,26 @@
   "functions": {
     "api/tryon.ts": {
       "maxDuration": 60
+    },
+    "api/tag.ts": {
+      "maxDuration": 30
+    },
+    "api/outfits.ts": {
+      "maxDuration": 60
     }
   },
   "headers": [
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Referrer-Policy", "value": "no-referrer" }
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
       ]
     }
   ]

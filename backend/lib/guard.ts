@@ -15,9 +15,11 @@ export function checkAppKey(provided: string | null, expected: string | undefine
 // resets on cold start. The hard ceiling is the spending cap set in Google AI Studio.
 const counters = new Map<string, number>();
 
-export function takeDailySlot(limit: number, now: Date = new Date()): boolean {
-  const day = now.toISOString().slice(0, 10);
-  for (const k of counters.keys()) if (k !== day) counters.delete(k);
+// `bucket` keeps separate counts per feature (try-on, outfits, tagging).
+export function takeDailySlot(limit: number, now: Date = new Date(), bucket = ""): boolean {
+  const day = now.toISOString().slice(0, 10) + (bucket ? `:${bucket}` : "");
+  const today = now.toISOString().slice(0, 10);
+  for (const k of counters.keys()) if (!k.startsWith(today)) counters.delete(k);
   const used = counters.get(day) ?? 0;
   if (used >= limit) return false;
   counters.set(day, used + 1);

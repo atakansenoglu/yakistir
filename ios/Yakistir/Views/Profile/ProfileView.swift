@@ -27,6 +27,7 @@ private struct ProfileForm: View {
     @AppStorage(AppLock.enabledKey) private var lockEnabled = true
     @State private var pendingPhoto: UIImage?
     @State private var showDeleteAll = false
+    @State private var showDetails = false
     @State private var pickerItem: PhotosPickerItem?
     @State private var showCamera = false
     @State private var isLoadingPhoto = false
@@ -52,52 +53,47 @@ private struct ProfileForm: View {
                 }
                 .buttonStyle(.borderless)
             } header: {
-                Text("Tam boy fotoğraf")
+                Text("Tam boy fotoğraf (zorunlu)")
             } footer: {
-                Text("Düz arka plan, tam boy, önden, iyi ışık. Fotoğraf yalnızca bu telefonda saklanır.")
+                Text("Düz arka plan, tam boy, önden, iyi ışık.")
             }
 
-            Section("Ölçüler") {
+            Section {
                 NumberField(title: "Boy", unit: "cm", value: $profile.heightCm)
                 NumberField(title: "Kilo", unit: "kg", value: $profile.weightKg)
-            }
-            .focused($keyboardFocused)
-
-            Section {
-                NumberField(title: "Göğüs", unit: "cm", value: $profile.bustCm)
-                NumberField(title: "Bel", unit: "cm", value: $profile.waistCm)
-                NumberField(title: "Kalça", unit: "cm", value: $profile.hipCm)
+                DisclosureGroup("Ayrıntılar", isExpanded: $showDetails) {
+                    NumberField(title: "Göğüs", unit: "cm", value: $profile.bustCm)
+                    NumberField(title: "Bel", unit: "cm", value: $profile.waistCm)
+                    NumberField(title: "Kalça", unit: "cm", value: $profile.hipCm)
+                    Picker("Vücut tipi", selection: $profile.bodyType) {
+                        Text("Seçilmedi").tag(BodyType?.none)
+                        ForEach(BodyType.allCases) { Text($0.displayName).tag(Optional($0)) }
+                    }
+                    Picker("Ten tonu", selection: $profile.skinTone) {
+                        Text("Seçilmedi").tag(SkinTone?.none)
+                        ForEach(SkinTone.allCases) { Text($0.displayName).tag(Optional($0)) }
+                    }
+                }
             } header: {
-                Text("İsteğe bağlı ölçüler")
+                Text("Ölçüler (isteğe bağlı)")
+            } footer: {
+                Text("Boy ve kilo, kıyafetin üzerindeki duruşunu daha gerçekçi yapar.")
             }
             .focused($keyboardFocused)
 
-            Section("Görünüm") {
-                Picker("Vücut tipi", selection: $profile.bodyType) {
-                    Text("Seçilmedi").tag(BodyType?.none)
-                    ForEach(BodyType.allCases) { Text($0.displayName).tag(Optional($0)) }
-                }
-                Picker("Ten rengi", selection: $profile.skinTone) {
-                    Text("Seçilmedi").tag(SkinTone?.none)
-                    ForEach(SkinTone.allCases) { Text($0.displayName).tag(Optional($0)) }
-                }
-            }
-
             Section {
+                Label(PrivacyText.body, systemImage: "lock.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
                 Toggle("Face ID / şifre ile kilitle", isOn: $lockEnabled)
                     .disabled(!AppLock.canAuthenticate)
+                Button("Tüm verileri sil", role: .destructive) { showDeleteAll = true }
             } header: {
-                Text("Güvenlik")
+                Text("Gizlilik")
             } footer: {
                 Text(AppLock.canAuthenticate
-                     ? "Açılışta ve uygulamaya geri döndüğünde kimliğin sorulur."
+                     ? "Kilit açıkken uygulama açılışta ve 5 dakikadan uzun aradan sonra kimliğini sorar."
                      : "Bu cihazda şifre tanımlı olmadığı için kilit kullanılamıyor.")
-            }
-
-            Section {
-                Button("Tüm verileri sil", role: .destructive) { showDeleteAll = true }
-            } footer: {
-                Text("Profil, gardırop ve tüm denemeler bu telefondan silinir.")
             }
         }
         .scrollDismissesKeyboard(.interactively)

@@ -1,5 +1,6 @@
 import UIKit
 import Vision
+import CoreImage
 
 enum ImageProcessing {
     /// Redraws the image upright (orientation applied) with its long side at most `maxSide` pixels.
@@ -47,6 +48,39 @@ enum ImageProcessing {
                 guard let box = boundingBox(of: mask) else { return nil }
                 return box.insetBy(dx: -padding, dy: -padding)
                     .intersection(CGRect(x: 0, y: 0, width: 1, height: 1))
+            } catch {
+                return nil
+            }
+        }.value
+    }
+
+    /// Removes the background around the main subject (Vision foreground mask), puts it on white and
+    /// crops to the subject with a small margin. Returns nil when Vision finds nothing.
+    static func cutout(_ image: UIImage, margin: CGFloat = 0.06) async -> UIImage? {
+        guard let cg = image.cgImage else { return nil }
+        return await Task.detached(priority: .userInitiated) { () -> UIImage? in
+            let request = VNGenerateForegroundInstanceMaskRequest()
+            #if targetEnvironment(simulator)
+            request.preferCPU()
+            #endif
+            let handler = VNImageRequestHandler(cgImage: cg, orientation: .up)
+            do {
+                try handler.perform([request])
+                guard let obs = request.results?.first, !obs.allInstances.isEmpty else { return nil }
+                let masked = try obs.generateMaskedImage(ofInstances: obs.allInstances, from: handler, croppedToInstancesExtent: true)
+                let ci = CIImage(cvPixelBuffer: masked)
+                guard let subject = CIContext().createCGImage(ci, from: ci.extent) else { return nil }
+                let w = CGFloat(subject.width), h = CGFloat(subject.height)
+                let pad = max(w, h) * margin
+                let size = CGSize(width: w + 2 * pad, height: h + 2 * pad)
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1
+                format.opaque = true
+                return UIGraphicsImageRenderer(size: size, format: format).image { ctx in
+                    UIColor.white.setFill()
+                    ctx.fill(CGRect(origin: .zero, size: size))
+                    UIImage(cgImage: subject).draw(in: CGRect(x: pad, y: pad, width: w, height: h))
+                }
             } catch {
                 return nil
             }

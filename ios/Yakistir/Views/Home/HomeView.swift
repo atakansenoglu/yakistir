@@ -1,10 +1,11 @@
 import SwiftUI
 import SwiftData
 
-enum HomeRoute: Hashable { case profile, history, tryOn }
+enum HomeRoute: Hashable { case profile, history, tryOn, outfits, wardrobe }
 
 enum PrivacyText {
     static let body = "Fotoğrafların yalnızca bu telefonda saklanır. Sadece deneme anında görseli oluşturmak için şifreli bağlantıyla gönderilir; sunucumuz hiçbir şeyi kaydetmez."
+    static let wardrobe = "Dolabındaki bir parçanın fotoğrafı yalnızca eklerken bir kez, etiketlenmek için gönderilir. Kombin önerisinde hiç fotoğraf gitmez; sadece parçaların etiketleri ve hava durumu gider. Konumun yalnızca hava durumu için kullanılır."
 }
 
 /// The single main screen: one big action, recent results, profile in the corner.
@@ -27,6 +28,11 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity, minHeight: 170)
                     }
                     .buttonStyle(.primary(cornerRadius: 24))
+
+                    HStack(spacing: 12) {
+                        secondaryCard("Ne giysem?", "cloud.sun.fill") { path.append(.outfits) }
+                        secondaryCard("Dolabım", "hanger") { path.append(.wardrobe) }
+                    }
 
                     if !tryOns.isEmpty { recent }
 
@@ -56,6 +62,8 @@ struct HomeView: View {
             .navigationDestination(for: HomeRoute.self) { route in
                 switch route {
                 case .profile: ProfileView()
+                case .outfits: OutfitSuggestView(onWardrobe: { path = [.wardrobe] })
+                case .wardrobe: WardrobeView()
                 case .history: HistoryView()
                 case .tryOn:
                     TryFlowView(onProfile: { path = [.profile] }) { result in
@@ -74,6 +82,19 @@ struct HomeView: View {
                 Text(PrivacyText.body)
             }
         }
+    }
+
+    private func secondaryCard(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                Image(systemName: symbol).font(.title2).symbolRenderingMode(.hierarchical)
+                Text(title).font(.headline)
+            }
+            .frame(maxWidth: .infinity, minHeight: 96)
+            .background(RoundedRectangle(cornerRadius: 20).fill(theme.surface))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(theme.accent.opacity(0.5), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private var recent: some View {

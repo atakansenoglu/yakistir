@@ -17,6 +17,14 @@ final class Profile {
     /// "overridden" (user chose "Yine de kullan"), or nil when not checked yet.
     var photoCheck: String?
 
+    // Style card (v2 outfit suggestions). Colour values use the tagger's English names.
+    var likedColors: [String] = []
+    var dislikedColors: [String] = []
+    var styleTags: [String] = []
+    /// Cuts or items she avoids, free words ("crop", "dar paça").
+    var avoidNote: String = ""
+    var undertoneRaw: String?
+
     init(photoPath: String? = nil, heightCm: Double? = nil, weightKg: Double? = nil,
          bustCm: Double? = nil, waistCm: Double? = nil, hipCm: Double? = nil,
          bodyType: BodyType? = nil, skinTone: SkinTone? = nil) {
@@ -33,6 +41,11 @@ final class Profile {
 
     /// Whether the current photo may be sent for a try-on.
     var photoUsable: Bool { photoCheck == "passed" || photoCheck == "overridden" }
+
+    var undertone: Undertone? {
+        get { undertoneRaw.flatMap(Undertone.init(rawValue:)) }
+        set { undertoneRaw = newValue?.rawValue }
+    }
 
     var bodyType: BodyType? {
         get { bodyTypeRaw.flatMap(BodyType.init(rawValue:)) }

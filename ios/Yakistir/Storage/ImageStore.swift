@@ -6,7 +6,7 @@ import UIKit
 /// Models keep the returned relative path, never an absolute one (the container path changes).
 struct ImageStore {
     enum Folder: String {
-        case profile, garments, results
+        case profile, garments, results, wardrobe
 
         /// Results are written while a try-on may finish with the phone locked, so they use
         /// "complete unless open"; everything else is unreadable while the phone is locked.

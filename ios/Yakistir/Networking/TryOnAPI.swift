@@ -57,6 +57,7 @@ enum TryOnAPI {
                 case "quota": return "Şu an çok yoğun, birazdan tekrar dene."
                 case "timeout": return "Yanıt gecikti, tekrar dene."
                 case "no_image", "upstream": return "Görsel üretilemedi, tekrar dene."
+                case "not_enough_items": return "Bu hava ve ortam için dolabında yeterli parça yok. Biraz daha kıyafet ekle."
                 case "bad_request": return "İstek hatalı: \(message). Profil bilgilerini kontrol et."
                 default: return "Beklenmeyen bir hata oluştu (\(code), \(status))."
                 }

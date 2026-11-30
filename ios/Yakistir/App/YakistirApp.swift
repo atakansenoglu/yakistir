@@ -49,7 +49,7 @@ struct YakistirApp: App {
                     updateOverlay()
                 }
         }
-        .modelContainer(for: [Profile.self, Garment.self, TryOn.self])
+        .modelContainer(for: [Profile.self, Garment.self, TryOn.self, WardrobeItem.self, OutfitRecord.self])
     }
 
     /// UIKit-presented UI (alerts, pickers) takes the window tint, not SwiftUI's.

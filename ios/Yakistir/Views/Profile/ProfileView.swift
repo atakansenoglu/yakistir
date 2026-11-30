@@ -84,6 +84,17 @@ private struct ProfileForm: View {
             }
             .listRowBackground(theme.surface)
 
+            Section {
+                NavigationLink {
+                    StyleCardView(profile: profile)
+                } label: {
+                    Label("Stil kartı", systemImage: "paintpalette")
+                }
+            } footer: {
+                Text("Sevdiğin renkler ve tarzın; kombin önerilerinde kullanılır.")
+            }
+            .listRowBackground(theme.surface)
+
             Section("Görünüm") {
                 HStack(spacing: 28) {
                     ForEach(AppTheme.allCases) { option in
@@ -100,6 +111,9 @@ private struct ProfileForm: View {
 
             Section {
                 Label(PrivacyText.body, systemImage: "lock.fill")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Label(PrivacyText.wardrobe, systemImage: "hanger")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 Toggle("Face ID / şifre ile kilitle", isOn: $lockEnabled)
@@ -207,6 +221,8 @@ private struct ProfileForm: View {
         for t in (try? context.fetch(FetchDescriptor<TryOn>())) ?? [] { context.delete(t) }
         for g in (try? context.fetch(FetchDescriptor<Garment>())) ?? [] { context.delete(g) }
         for p in (try? context.fetch(FetchDescriptor<Profile>())) ?? [] { context.delete(p) }
+        for w in (try? context.fetch(FetchDescriptor<WardrobeItem>())) ?? [] { context.delete(w) }
+        for o in (try? context.fetch(FetchDescriptor<OutfitRecord>())) ?? [] { context.delete(o) }
         try? context.save()
         ImageStore.shared.deleteAll()
     }

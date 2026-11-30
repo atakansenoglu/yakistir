@@ -7,15 +7,21 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		002F9FCE7AE40732BC193D69 /* WardrobeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A728EB7786D9A86844783402 /* WardrobeTests.swift */; };
+		041E81DB6EB3BEC0249AFAD9 /* OutfitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 843D52CCA08558A91BD62617 /* OutfitService.swift */; };
 		091FFE70FA03C46A35302D7C /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF17EB4E6247F61CFC1FD31B /* HomeView.swift */; };
 		1103963BD5A90300ED59CAA4 /* CameraPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 393AC8EFC05B371549AEE415 /* CameraPicker.swift */; };
+		12060867BBF82987F744F648 /* OutfitSuggestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00FDA64066A4170B6AE55A47 /* OutfitSuggestView.swift */; };
 		182DFE4B256656D147C1DC75 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B1CB39EE440F4AB97CBF66A /* ProfileView.swift */; };
 		195A297F451517B5286AC510 /* TryOnService.swift in Sources */ = {isa = PBXBuildFile; fileRef = FECD464D11428FBC8990F915 /* TryOnService.swift */; };
 		1AB3661686B4DA873F523224 /* ImageAndCropTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8243A40D2EB2B14DA2896E46 /* ImageAndCropTests.swift */; };
 		1E43AA4B4D4643E0788729DA /* TryFlowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5DD75FBE34AD0EB07DE54006 /* TryFlowView.swift */; };
+		2A419A7C20059242B7A00CF9 /* WardrobeVocabulary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89CA2D6A7348B1F3B1D49A35 /* WardrobeVocabulary.swift */; };
 		3349E195FF1EB14D10A9E4F6 /* AppConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = 84196DE0F940D9DEF9C596FC /* AppConfig.swift */; };
 		435DE39657262F211FBA9875 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07F9B5E97DDFE756711F3F90 /* HistoryView.swift */; };
 		45C942839145CBF2693FFA8C /* GeneratingOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DFCBDACAA447D3F5844F476 /* GeneratingOverlay.swift */; };
+		48E3D163BCBF7E2B6C24CC1C /* WardrobeItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 07AE2505DB152F2215A84850 /* WardrobeItem.swift */; };
+		5C5F42A6A83D936013D9A143 /* WardrobeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36566E652446921D930E44E5 /* WardrobeService.swift */; };
 		5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85CBEBC3577D382F0E3FD472 /* TryOn.swift */; };
 		629F1BBB4384FE27B1799E1E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 16AE4029A4BEA98608AE163A /* Assets.xcassets */; };
 		679938D10EA14FC13749E38E /* TryOnResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3016E129A0FAD86E08EB8B40 /* TryOnResultView.swift */; };
@@ -24,9 +30,15 @@
 		7E6344B28FCFCB66B01CC34A /* Enums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 75985348D53C7B9DE4A96A2C /* Enums.swift */; };
 		80695001615838D92A75A549 /* TryOnAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13FD4DDABFBA03AAB45C3901 /* TryOnAPI.swift */; };
 		83738AEBF1A5312362E1B569 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 153BC76FD23845134774940F /* Theme.swift */; };
+		89D4CE7A2E6E92ACE4B18D11 /* Chip.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF3CB314EA3D5E44B168EE57 /* Chip.swift */; };
+		9028D73EC803EDB02CB3C409 /* WardrobeAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82642BD5B38E5ED5D5D266E3 /* WardrobeAPI.swift */; };
+		9D9EDE80DE2743680868ECE1 /* WardrobeItemView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 345D4311B341D245AA07C5DE /* WardrobeItemView.swift */; };
 		9EBFBE155E574DCD4A1EB6C5 /* ImageProcessing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A14E66919E0666C4E7B3D0F /* ImageProcessing.swift */; };
+		A847A9C67DF050F1FBA49C58 /* WardrobeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B91805E46FA29FED1A3C6AB8 /* WardrobeView.swift */; };
 		B1A238D31D56D0B7A3CC8869 /* StoredImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = 622A85EDBA778F787270CA30 /* StoredImage.swift */; };
+		BDCA2640786A2C2620A90B31 /* WeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E76A509F5EBD89E101CCB5C6 /* WeatherService.swift */; };
 		BEDD66C0C8226A54C513EC9B /* YakistirApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */; };
+		C61FC20EB8A52B6C1541400F /* StyleCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9FD1FD609D193D08557AA261 /* StyleCardView.swift */; };
 		DE5064EC3DD8CB05F2D11131 /* TryOnAPITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4565E1AF7A56F9D0C5315E14 /* TryOnAPITests.swift */; };
 		E22331E62174BF43CDF05E4B /* NumberField.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CF569A047BF7DE6DB8B08D1 /* NumberField.swift */; };
 		E32A302B21A3EDBBF364E421 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A747EE9E7E493519E2D1A83 /* Profile.swift */; };
@@ -48,8 +60,10 @@
 
 /* Begin PBXFileReference section */
 		00D006E1A2506085B61CCA56 /* CropEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CropEditor.swift; sourceTree = "<group>"; };
+		00FDA64066A4170B6AE55A47 /* OutfitSuggestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutfitSuggestView.swift; sourceTree = "<group>"; };
 		044AF03B64DEBAB536CB80EA /* Yakistir.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Yakistir.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		04510DA780E940BDB24A070F /* YakistirTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = YakistirTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		07AE2505DB152F2215A84850 /* WardrobeItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeItem.swift; sourceTree = "<group>"; };
 		07F9B5E97DDFE756711F3F90 /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		0DFCBDACAA447D3F5844F476 /* GeneratingOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneratingOverlay.swift; sourceTree = "<group>"; };
 		11AE06C649080865AB5B8480 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
@@ -60,6 +74,8 @@
 		1A14E66919E0666C4E7B3D0F /* ImageProcessing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageProcessing.swift; sourceTree = "<group>"; };
 		2A747EE9E7E493519E2D1A83 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
 		3016E129A0FAD86E08EB8B40 /* TryOnResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnResultView.swift; sourceTree = "<group>"; };
+		345D4311B341D245AA07C5DE /* WardrobeItemView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeItemView.swift; sourceTree = "<group>"; };
+		36566E652446921D930E44E5 /* WardrobeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeService.swift; sourceTree = "<group>"; };
 		393AC8EFC05B371549AEE415 /* CameraPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CameraPicker.swift; sourceTree = "<group>"; };
 		4565E1AF7A56F9D0C5315E14 /* TryOnAPITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnAPITests.swift; sourceTree = "<group>"; };
 		4B3173F292E40DAEB22C1D36 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -67,17 +83,25 @@
 		622A85EDBA778F787270CA30 /* StoredImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredImage.swift; sourceTree = "<group>"; };
 		75985348D53C7B9DE4A96A2C /* Enums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enums.swift; sourceTree = "<group>"; };
 		8243A40D2EB2B14DA2896E46 /* ImageAndCropTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageAndCropTests.swift; sourceTree = "<group>"; };
+		82642BD5B38E5ED5D5D266E3 /* WardrobeAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeAPI.swift; sourceTree = "<group>"; };
 		84196DE0F940D9DEF9C596FC /* AppConfig.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppConfig.swift; sourceTree = "<group>"; };
+		843D52CCA08558A91BD62617 /* OutfitService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OutfitService.swift; sourceTree = "<group>"; };
 		8449A9D43120B06EE3140711 /* ImageStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ImageStore.swift; sourceTree = "<group>"; };
 		85CBEBC3577D382F0E3FD472 /* TryOn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOn.swift; sourceTree = "<group>"; };
+		89CA2D6A7348B1F3B1D49A35 /* WardrobeVocabulary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeVocabulary.swift; sourceTree = "<group>"; };
 		8CF569A047BF7DE6DB8B08D1 /* NumberField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NumberField.swift; sourceTree = "<group>"; };
 		9B1CB39EE440F4AB97CBF66A /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		9FD1FD609D193D08557AA261 /* StyleCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StyleCardView.swift; sourceTree = "<group>"; };
 		A1336C2D9015F556234E9DB1 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
 		A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YakistirApp.swift; sourceTree = "<group>"; };
+		A728EB7786D9A86844783402 /* WardrobeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeTests.swift; sourceTree = "<group>"; };
 		ABAADA372D7B4D73F2CD8D2D /* AppLock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLock.swift; sourceTree = "<group>"; };
+		B91805E46FA29FED1A3C6AB8 /* WardrobeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WardrobeView.swift; sourceTree = "<group>"; };
 		D68996DA42A008158CE47DE5 /* Garment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Garment.swift; sourceTree = "<group>"; };
+		E76A509F5EBD89E101CCB5C6 /* WeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherService.swift; sourceTree = "<group>"; };
 		FECD464D11428FBC8990F915 /* TryOnService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TryOnService.swift; sourceTree = "<group>"; };
 		FF17EB4E6247F61CFC1FD31B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		FF3CB314EA3D5E44B168EE57 /* Chip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Chip.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -87,6 +111,14 @@
 				ABAADA372D7B4D73F2CD8D2D /* AppLock.swift */,
 			);
 			path = Security;
+			sourceTree = "<group>";
+		};
+		2EF1DD9254EB785B6E87DF25 /* Outfits */ = {
+			isa = PBXGroup;
+			children = (
+				00FDA64066A4170B6AE55A47 /* OutfitSuggestView.swift */,
+			);
+			path = Outfits;
 			sourceTree = "<group>";
 		};
 		36A27B8B1FA52061700D6459 /* Theme */ = {
@@ -149,8 +181,10 @@
 				F0859B25A91A0EE1D8E9875A /* History */,
 				B08BB8C2362BB6315436C220 /* Home */,
 				43913785947B796BA765F610 /* Onboarding */,
+				2EF1DD9254EB785B6E87DF25 /* Outfits */,
 				8E4F2278762EC5889CF303F9 /* Profile */,
 				AEAF150128E5358C9184C979 /* TryOn */,
+				ABA6267B03451CCB3C55D68A /* Wardrobe */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -159,6 +193,7 @@
 			isa = PBXGroup;
 			children = (
 				9B1CB39EE440F4AB97CBF66A /* ProfileView.swift */,
+				9FD1FD609D193D08557AA261 /* StyleCardView.swift */,
 			);
 			path = Profile;
 			sourceTree = "<group>";
@@ -170,6 +205,7 @@
 				D68996DA42A008158CE47DE5 /* Garment.swift */,
 				2A747EE9E7E493519E2D1A83 /* Profile.swift */,
 				85CBEBC3577D382F0E3FD472 /* TryOn.swift */,
+				07AE2505DB152F2215A84850 /* WardrobeItem.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -179,6 +215,7 @@
 			children = (
 				8243A40D2EB2B14DA2896E46 /* ImageAndCropTests.swift */,
 				4565E1AF7A56F9D0C5315E14 /* TryOnAPITests.swift */,
+				A728EB7786D9A86844783402 /* WardrobeTests.swift */,
 			);
 			path = YakistirTests;
 			sourceTree = "<group>";
@@ -196,10 +233,20 @@
 			isa = PBXGroup;
 			children = (
 				393AC8EFC05B371549AEE415 /* CameraPicker.swift */,
+				FF3CB314EA3D5E44B168EE57 /* Chip.swift */,
 				8CF569A047BF7DE6DB8B08D1 /* NumberField.swift */,
 				622A85EDBA778F787270CA30 /* StoredImage.swift */,
 			);
 			path = Components;
+			sourceTree = "<group>";
+		};
+		ABA6267B03451CCB3C55D68A /* Wardrobe */ = {
+			isa = PBXGroup;
+			children = (
+				345D4311B341D245AA07C5DE /* WardrobeItemView.swift */,
+				B91805E46FA29FED1A3C6AB8 /* WardrobeView.swift */,
+			);
+			path = Wardrobe;
 			sourceTree = "<group>";
 		};
 		AEAF150128E5358C9184C979 /* TryOn */ = {
@@ -240,6 +287,7 @@
 				58A3A689AA2D29C11FACE391 /* Storage */,
 				36A27B8B1FA52061700D6459 /* Theme */,
 				7BFFAB0043BE43910A932DE0 /* Views */,
+				FD581CB7FE5E85A24BE3BD43 /* Wardrobe */,
 			);
 			path = Yakistir;
 			sourceTree = "<group>";
@@ -249,6 +297,8 @@
 			children = (
 				13FD4DDABFBA03AAB45C3901 /* TryOnAPI.swift */,
 				FECD464D11428FBC8990F915 /* TryOnService.swift */,
+				82642BD5B38E5ED5D5D266E3 /* WardrobeAPI.swift */,
+				E76A509F5EBD89E101CCB5C6 /* WeatherService.swift */,
 			);
 			path = Networking;
 			sourceTree = "<group>";
@@ -268,6 +318,16 @@
 				A1CECD1BBAC912D1109BDB5B /* YakistirApp.swift */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		FD581CB7FE5E85A24BE3BD43 /* Wardrobe */ = {
+			isa = PBXGroup;
+			children = (
+				843D52CCA08558A91BD62617 /* OutfitService.swift */,
+				36566E652446921D930E44E5 /* WardrobeService.swift */,
+				89CA2D6A7348B1F3B1D49A35 /* WardrobeVocabulary.swift */,
+			);
+			path = Wardrobe;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -366,6 +426,7 @@
 			files = (
 				1AB3661686B4DA873F523224 /* ImageAndCropTests.swift in Sources */,
 				DE5064EC3DD8CB05F2D11131 /* TryOnAPITests.swift in Sources */,
+				002F9FCE7AE40732BC193D69 /* WardrobeTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,6 +437,7 @@
 				3349E195FF1EB14D10A9E4F6 /* AppConfig.swift in Sources */,
 				F9D6CEAC1DCAEE6AACA18A37 /* AppLock.swift in Sources */,
 				1103963BD5A90300ED59CAA4 /* CameraPicker.swift in Sources */,
+				89D4CE7A2E6E92ACE4B18D11 /* Chip.swift in Sources */,
 				EC91FD6059392664A5AB5FCA /* CropEditor.swift in Sources */,
 				7E6344B28FCFCB66B01CC34A /* Enums.swift in Sources */,
 				EC8300FD928AC717859FD70F /* Garment.swift in Sources */,
@@ -386,16 +448,26 @@
 				7793CA852B66D24401D58C5E /* ImageStore.swift in Sources */,
 				E22331E62174BF43CDF05E4B /* NumberField.swift in Sources */,
 				F93BC69831D82F670472D2FA /* OnboardingView.swift in Sources */,
+				041E81DB6EB3BEC0249AFAD9 /* OutfitService.swift in Sources */,
+				12060867BBF82987F744F648 /* OutfitSuggestView.swift in Sources */,
 				7988F8E94E0676E61BA3D4E8 /* PersonCheck.swift in Sources */,
 				E32A302B21A3EDBBF364E421 /* Profile.swift in Sources */,
 				182DFE4B256656D147C1DC75 /* ProfileView.swift in Sources */,
 				B1A238D31D56D0B7A3CC8869 /* StoredImage.swift in Sources */,
+				C61FC20EB8A52B6C1541400F /* StyleCardView.swift in Sources */,
 				83738AEBF1A5312362E1B569 /* Theme.swift in Sources */,
 				1E43AA4B4D4643E0788729DA /* TryFlowView.swift in Sources */,
 				5CDEECD8321DB0A18CA3C2F2 /* TryOn.swift in Sources */,
 				80695001615838D92A75A549 /* TryOnAPI.swift in Sources */,
 				679938D10EA14FC13749E38E /* TryOnResultView.swift in Sources */,
 				195A297F451517B5286AC510 /* TryOnService.swift in Sources */,
+				9028D73EC803EDB02CB3C409 /* WardrobeAPI.swift in Sources */,
+				48E3D163BCBF7E2B6C24CC1C /* WardrobeItem.swift in Sources */,
+				9D9EDE80DE2743680868ECE1 /* WardrobeItemView.swift in Sources */,
+				5C5F42A6A83D936013D9A143 /* WardrobeService.swift in Sources */,
+				A847A9C67DF050F1FBA49C58 /* WardrobeView.swift in Sources */,
+				2A419A7C20059242B7A00CF9 /* WardrobeVocabulary.swift in Sources */,
+				BDCA2640786A2C2620A90B31 /* WeatherService.swift in Sources */,
 				BEDD66C0C8226A54C513EC9B /* YakistirApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
